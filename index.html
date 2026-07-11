@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>神保町古書ナビ - 一期一会ポータル</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f5ebe6; }
+    ::-webkit-scrollbar-thumb { background: #c2b2a9; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8968c; }
+
+    @keyframes hologram {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .bg-hologram-ssr {
+      background: linear-gradient(-45deg, #ffe066, #f7b731, #ff6b6b, #4d3cf5, #ff6b6b, #f7b731);
+      background-size: 400% 400%;
+      animation: hologram 4s ease infinite;
+    }
+    .bg-hologram-sr {
+      background: linear-gradient(-45deg, #e2d9f3, #a29bfe, #74b9ff, #a29bfe);
+      background-size: 300% 300%;
+      animation: hologram 6s ease infinite;
+    }
+
+    .book-container { perspective: 1000px; }
+    .book-fold-line { box-shadow: inset 0 0 8px rgba(0,0,0,0.15); }
+    @keyframes pageFlipEffect {
+      0% { transform: rotateY(0deg); background-color: #fbf8f3; box-shadow: -5px 0 10px rgba(0,0,0,0.05); }
+      50% { background-color: #e5ded4; box-shadow: -10px 0 20px rgba(0,0,0,0.15); }
+      100% { transform: rotateY(-180deg); background-color: #fbf8f3; box-shadow: 5px 0 10px rgba(0,0,0,0.0); }
+    }
+    .animate-flip-active { animation: pageFlipEffect 0.55s cubic-bezier(0.645, 0.045, 0.355, 1) forwards; }
+
+    @keyframes particle-drop {
+      0% { transform: translateY(-20px) scale(0.6) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; transform: translateY(110px) scale(1) rotate(180deg); }
+      100% { transform: translateY(125px) scale(0) rotate(240deg); opacity: 0; }
+    }
+    .animate-particle-1 { animation: particle-drop 2.2s infinite cubic-bezier(0.47, 0, 0.745, 0.715); left: 25%; }
+    .animate-particle-2 { animation: particle-drop 1.8s infinite cubic-bezier(0.47, 0, 0.745, 0.715); left: 35%; animation-delay: 0.4s; }
+    .animate-particle-3 { animation: particle-drop 2.5s infinite cubic-bezier(0.47, 0, 0.745, 0.715); left: 45%; animation-delay: 0.8s; }
+    .animate-particle-4 { animation: particle-drop 2.0s infinite cubic-bezier(0.47, 0, 0.745, 0.715); left: 55%; animation-delay: 1.2s; }
+    .animate-particle-5 { animation: particle-drop 2.3s infinite cubic-bezier(0.47, 0, 0.745, 0.715); left: 65%; animation-delay: 0.2s; }
+    .animate-particle-6 { animation: particle-drop 1.9s infinite cubic-bezier(0.47, 0, 0.745, 0.715); left: 75%; animation-delay: 1.5s; }
+
+    @keyframes cart-hover {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1deg); }
+    }
+    .animate-cart { animation: cart-hover 2.5s infinite ease-in-out; }
+
+    html { transition: font-size 0.2s ease-in-out; }
+    ruby { ruby-align: center; }
+    rt { font-size: 0.65em; color: #a89f91; font-weight: normal; transition: opacity 0.2s; }
+    .hide-ruby rt { display: none; }
+  </style>
+</head>
+<body class="bg-stone-100 h-screen flex flex-col font-sans text-stone-800">
+
+  <div class="flex-1 flex flex-col max-w-md w-full mx-auto bg-white shadow-2xl h-full relative overflow-hidden">
+    
+    <!-- ヘッダー -->
+    <header class="bg-amber-900 text-amber-50 px-4 py-3.5 flex items-center justify-between shadow-md z-10 border-b border-amber-950">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-amber-800 rounded-full flex items-center justify-center shadow-inner border border-amber-700">
+          <i class="fa-solid fa-map-location-dot text-amber-200 text-lg animate-pulse"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base tracking-wide flex items-center gap-1.5">
+            <span>神保町古書ナビ</span>
+            <span class="bg-emerald-600 text-[9px] text-white px-1.5 py-0.5 rounded-full font-bold">完全版</span>
+          </h1>
+          <p class="text-[10px] text-amber-200/80">未知の知的好奇心と出会う旅</p>
+        </div>
+      </div>
+      <button id="menu-btn" class="text-amber-200 hover:text-white transition-colors duration-200 text-xl focus:outline-none">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </header>
+
+    <!-- ドロワーメニュー -->
+    <div id="full-screen-menu" class="fixed inset-0 z-50 hidden">
+      <div id="menu-overlay" class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm transition-opacity duration-300 opacity-0 cursor-pointer"></div>
+      
+      <div id="menu-drawer" class="absolute right-0 top-0 bottom-0 w-5/6 max-w-sm bg-stone-100 shadow-2xl flex flex-col transition-transform duration-300 translate-x-full">
+        <div class="flex items-center justify-between p-4 border-b border-stone-200 bg-white flex-shrink-0">
+          <h2 class="text-amber-900 font-black text-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-book-journal-whills text-amber-700"></i>
+            <span>深淵ライブラリ ＆ 設定</span>
+          </h2>
+          <button id="close-drawer-btn" class="text-stone-400 hover:text-stone-600 w-8 h-8 rounded-full flex items-center justify-center bg-stone-50 hover:bg-stone-200 transition-colors">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 p-4 space-y-4 overflow-y-auto pb-24">
+          
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <h3 class="font-bold text-stone-900 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-font text-amber-700"></i><span>文字の大きさを変更する</span>
+            </h3>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button onclick="changeTextSize('small')" id="btn-size-small" class="text-xs py-2 border rounded-xl font-bold bg-amber-800 text-white shadow-xs">標準</button>
+              <button onclick="changeTextSize('medium')" id="btn-size-medium" class="text-xs py-2 border rounded-xl font-bold bg-white text-stone-700 hover:bg-stone-50">少し大</button>
+              <button onclick="changeTextSize('large')" id="btn-size-large" class="text-xs py-2 border rounded-xl font-bold bg-white text-stone-700 hover:bg-stone-50">特大</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <h3 class="font-bold text-stone-900 text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-language text-amber-700"></i><span>ふりがなの表示</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="toggleRuby(true)" id="btn-ruby-on" class="text-xs py-2 border rounded-xl font-bold bg-amber-800 text-white shadow-xs">表示する</button>
+              <button onclick="toggleRuby(false)" id="btn-ruby-off" class="text-xs py-2 border rounded-xl font-bold bg-white text-stone-700 hover:bg-stone-50">隠す</button>
+            </div>
+          </div>
+
+          <!-- ① 豆知識200選 -->
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
+            <button class="w-full flex items-center justify-between font-bold text-stone-900 text-xs focus:outline-none" onclick="toggleMenuAccordion('menu-tips', 'menu-tips-icon')">
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-graduation-cap text-amber-700"></i><span>神保町・古書街の豆知識200選</span>
+              </div>
+              <i id="menu-tips-icon" class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div id="menu-tips" class="hidden mt-3 pt-3 border-t border-stone-100 space-y-3">
+              <input type="text" id="tips-search-input" placeholder="豆知識をキーワードで絞り込み..." class="w-full bg-stone-50 border border-stone-200 text-stone-800 placeholder-stone-400 rounded-lg px-3 py-2 text-[10px] focus:outline-none focus:ring-1 focus:ring-amber-700 shadow-inner">
+              <div id="tips-list-menu" class="space-y-3 max-h-64 overflow-y-auto pr-2 text-xs text-stone-700"></div>
+            </div>
+          </div>
+
+          <!-- ② 古本屋150選 -->
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
+            <button class="w-full flex items-center justify-between font-bold text-stone-900 text-xs focus:outline-none" onclick="toggleMenuAccordion('menu-stores', 'menu-stores-icon')">
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-store text-amber-700"></i><span>神保町の実在古本屋150選</span>
+              </div>
+              <i id="menu-stores-icon" class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div id="menu-stores" class="hidden mt-3 pt-3 border-t border-stone-100 space-y-3">
+              <div class="flex flex-wrap gap-1.5 pb-2 border-b border-stone-100">
+                <button onclick="filterStoresMenu('all', event)" class="store-filter-menu-btn bg-amber-800 text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-xs">すべて</button>
+                <button onclick="filterStoresMenu('subculture', event)" class="store-filter-menu-btn bg-stone-100 border border-stone-200 text-stone-600 text-[10px] px-2 py-1 rounded-md">SF・サブカル</button>
+                <button onclick="filterStoresMenu('art', event)" class="store-filter-menu-btn bg-stone-100 border border-stone-200 text-stone-600 text-[10px] px-2 py-1 rounded-md">美術・芸術</button>
+                <button onclick="filterStoresMenu('history', event)" class="store-filter-menu-btn bg-stone-100 border border-stone-200 text-stone-600 text-[10px] px-2 py-1 rounded-md">古典籍・歴史</button>
+                <button onclick="filterStoresMenu('literature', event)" class="store-filter-menu-btn bg-stone-100 border border-stone-200 text-stone-600 text-[10px] px-2 py-1 rounded-md">文学・小説</button>
+                <button onclick="filterStoresMenu('foreign', event)" class="store-filter-menu-btn bg-stone-100 border border-stone-200 text-stone-600 text-[10px] px-2 py-1 rounded-md">洋書</button>
+                <button onclick="filterStoresMenu('hobby', event)" class="store-filter-menu-btn bg-stone-100 border border-stone-200 text-stone-600 text-[10px] px-2 py-1 rounded-md">趣味・その他</button>
+              </div>
+              <div id="stores-list-menu" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+          
+          <!-- ③ カレー探訪録 -->
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
+            <button class="w-full flex items-center justify-between font-bold text-stone-900 text-xs focus:outline-none" onclick="toggleMenuAccordion('menu-curry', 'menu-curry-icon')">
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-spoon text-amber-700"></i><span>神保町 名物カレー探訪録</span>
+              </div>
+              <i id="menu-curry-icon" class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div id="menu-curry" class="hidden mt-3 pt-3 border-t border-stone-100">
+              <div id="curry-list-menu" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- ④ カフェ探訪録 -->
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
+            <button class="w-full flex items-center justify-between font-bold text-stone-900 text-xs focus:outline-none" onclick="toggleMenuAccordion('menu-cafe', 'menu-cafe-icon')">
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-mug-hot text-amber-700"></i><span>純喫茶＆カフェ探訪録</span>
+              </div>
+              <i id="menu-cafe-icon" class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div id="menu-cafe" class="hidden mt-3 pt-3 border-t border-stone-100">
+              <div id="cafe-list-menu" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- ⑤ 古書用語ミニ辞典 -->
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm">
+            <button class="w-full flex items-center justify-between font-bold text-stone-900 text-xs focus:outline-none" onclick="toggleMenuAccordion('menu-glossary', 'menu-glossary-icon')">
+              <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-spell-check text-amber-700"></i><span>はじめての「古書用語」辞典</span>
+              </div>
+              <i id="menu-glossary-icon" class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div id="menu-glossary" class="hidden mt-3 pt-3 border-t border-stone-100">
+              <div id="glossary-list-menu" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- メインコンテンツ表示エリア -->
+    <main id="main-content" class="flex-1 overflow-y-auto p-4 space-y-4 bg-amber-50/10">
+      
+      <!-- VIEW 1: HOME -->
+      <section id="view-home" class="space-y-5 flex flex-col justify-center min-h-full pb-4">
+        <div class="relative rounded-2xl overflow-hidden shadow-lg h-36 bg-gradient-to-br from-amber-800 to-amber-950 flex flex-col items-center justify-center text-center p-4 border border-amber-900 flex-shrink-0 animate-fade-in">
+          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+          <div class="z-10 text-amber-50 space-y-2">
+            <h2 class="text-sm font-black tracking-wider leading-tight">神保町は、単なる<br>「古本屋街」ではない。</h2>
+            <p class="text-[10.5px] text-amber-200/90 leading-relaxed max-w-xs mx-auto">
+              ここにあるのは、あなたの好奇心をくすぐる、<br>まだ見ぬ一冊との「一期一会」の遭遇です。
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-white to-stone-50 border border-stone-200 rounded-3xl p-5 shadow-sm space-y-4 flex-1 flex flex-col justify-center animate-fade-in">
+          <div class="text-center space-y-1">
+            <span class="bg-emerald-600 text-[9px] text-white px-2.5 py-0.5 rounded-full font-black tracking-widest inline-block shadow-xs">ワンタップ診断🔰</span>
+            <h3 class="font-black text-sm text-stone-900">今日の気分は？</h3>
+            <p class="text-[10px] text-stone-500 leading-relaxed">初心者でも安心して入れる、<br>優しい店主のお店三選を自動ナビゲート</p>
+          </div>
+          
+          <div class="space-y-3 pt-2">
+            <button onclick="window.triggerPresetRoute('王道お散歩')" class="w-full bg-white border border-stone-200 hover:border-emerald-500 hover:bg-emerald-50 p-4 rounded-2xl flex items-center justify-between transition-all shadow-xs group">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">📚</div>
+                <div class="text-left">
+                  <span class="font-black text-sm text-stone-900 block">王道入門ルート</span>
+                  <span class="text-[10px] text-stone-500">まずはここから！失敗しない名店めぐり</span>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-stone-300 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all"></i>
+            </button>
+
+            <button onclick="window.triggerPresetRoute('昭和レトロお散歩')" class="w-full bg-white border border-stone-200 hover:border-emerald-500 hover:bg-emerald-50 p-4 rounded-2xl flex items-center justify-between transition-all shadow-xs group">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">🎞️</div>
+                <div class="text-left">
+                  <span class="font-black text-sm text-stone-900 block">昭和レトロルート</span>
+                  <span class="text-[10px] text-stone-500">懐かしい空気感に浸る、ノスタルジー散策</span>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-stone-300 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all"></i>
+            </button>
+
+            <button onclick="window.triggerPresetRoute('アート写真お散歩')" class="w-full bg-white border border-stone-200 hover:border-emerald-500 hover:bg-emerald-50 p-4 rounded-2xl flex items-center justify-between transition-all shadow-xs group">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-cyan-50 text-cyan-700 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">🎨</div>
+                <div class="text-left">
+                  <span class="font-black text-sm text-stone-900 block">アート・写真ルート</span>
+                  <span class="text-[10px] text-stone-500">お洒落に巡り、感性を磨くビジュアル体験</span>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-stone-300 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 shadow-xs space-y-2.5 flex-shrink-0 mt-2">
+          <button id="toggle-guide-btn" class="w-full flex items-center justify-between font-bold text-stone-800 text-xs focus:outline-none">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-info text-amber-800 text-sm animate-pulse"></i>
+              <span>🔰 初心者必見！神保町のやさしい作法</span>
+            </span>
+            <div class="flex items-center gap-1 text-stone-500">
+              <span class="text-[9px] bg-white border border-stone-200 px-1.5 py-0.5 rounded shadow-xs">タップで確認</span>
+              <i id="toggle-guide-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300"></i>
+            </div>
+          </button>
+          
+          <div id="guide-container" class="hidden border-t border-stone-200 pt-3 mt-1 text-xs text-stone-600 space-y-3 leading-relaxed">
+            <div class="flex gap-2.5 items-start">
+              <span class="bg-stone-800 text-white font-bold text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center flex-shrink-0">1</span>
+              <p><strong>カバンは体の前に：</strong>古書店の通路は狭く、棚の本を守るためにリュックは前に抱えるか手で持つのがスマートなマナーです。</p>
+            </div>
+            <div class="flex gap-2.5 items-start">
+              <span class="bg-stone-800 text-white font-bold text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center flex-shrink-0">2</span>
+              <p><strong>挨拶・会釈は不要：</strong>店主は基本的に読書に没頭しているか、本の手入れをしています。「いらっしゃいませ」がなくても気にせず、どうぞ静かに、気兼ねなく背表紙を眺めてください。</p>
+            </div>
+            <div class="flex gap-2.5 items-start">
+              <span class="bg-stone-800 text-white font-bold text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center flex-shrink-0">3</span>
+              <p><strong>手ぶらで帰っても大歓迎：</strong>「何か買わなきゃ気まずい」と思う必要はありません。店主はあなたが棚を眺めるだけで嬉しいのです。美術館を歩くように楽しんでね。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: GACHA -->
+      <section id="view-gacha" class="hidden space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed flex flex-col gap-2 shadow-xs">
+          <div class="flex gap-2 items-start">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-600 mt-0.5 text-sm flex-shrink-0"></i>
+            <div>
+              <strong>🔮 運命のキーワード・ガチャ</strong><br>
+              下のサイコロをタップして、世界中の言葉から「ランダムなキーワード」を1つ引いてみましょう！<br>
+              アプリがその単語からどんな風に連想ゲームをして、「神保町にある奇妙な一冊」へたどり着くのか？その思考プロセスを実況中継しながら、あなただけの特別な本を導き出します。
+            </div>
+          </div>
+          <div class="flex justify-end w-full border-t border-amber-200/50 pt-2 mt-1">
+            <button id="ratio-btn" class="text-amber-800 hover:text-amber-900 text-[10px] flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-amber-300 transition-colors shadow-xs">
+              <i class="fa-solid fa-percent"></i><span class="font-bold">提供割合・排出基準</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm flex flex-col items-center gap-4">
+          <div class="flex items-center gap-2 w-full">
+            <button id="gacha-dice-btn" class="w-full bg-gradient-to-r from-amber-800 to-amber-700 hover:from-amber-900 hover:to-amber-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 border border-amber-800">
+              <i class="fa-solid fa-dice text-yellow-300 text-lg animate-pulse"></i>
+              <span>ランダムなキーワードを召喚する</span>
+            </button>
+          </div>
+          <div class="w-full text-center">
+            <span class="text-[10px] text-stone-400">または、キーワードを直接入力してガチャを回す</span>
+            <div class="flex gap-2 mt-2">
+              <input type="text" id="gacha-input" placeholder="気になるワードを入力..." class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-800">
+              <button id="gacha-submit-btn" class="bg-stone-950 hover:bg-black text-white px-4 rounded-xl text-xs font-bold transition-all active:scale-95">回す</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gacha-indicator" class="hidden py-5 px-4 bg-amber-50/50 border border-amber-200 rounded-2xl flex flex-col items-center justify-center gap-4 relative overflow-hidden">
+          <div class="relative w-full h-32 flex flex-col items-center justify-end overflow-hidden select-none border-b border-amber-200/40 pb-2">
+            <div class="absolute inset-x-0 top-0 h-full pointer-events-none z-10" id="character-rain-container"></div>
+            <div id="loader-cart" class="relative z-20 flex flex-col items-center animate-cart">
+              <div class="w-16 h-8 bg-amber-700 rounded-b-xl rounded-t-sm border-b-4 border-amber-900 shadow-md flex items-center justify-center text-amber-200 relative">
+                <i class="fa-solid fa-book text-base text-amber-200"></i>
+                <div class="absolute -bottom-1.5 left-2.5 w-3.5 h-3.5 bg-stone-800 rounded-full border-2 border-amber-100"></div>
+                <div class="absolute -bottom-1.5 right-2.5 w-3.5 h-3.5 bg-stone-800 rounded-full border-2 border-amber-100"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center w-full max-w-xs space-y-2.5">
+            <div>
+              <p id="gacha-indicator-title" class="text-xs font-bold text-amber-900 tracking-wider">🔮 運命のキーワードを抽出中... 🔮</p>
+              <p id="gacha-indicator-subtitle" class="text-[10px] text-stone-500 mt-0.5">神保町の歴史資料アーカイブから奇妙な一冊を探しています</p>
+            </div>
+            <div class="w-full bg-stone-200/95 rounded-full h-3 border border-stone-300 shadow-inner overflow-hidden relative p-[1.5px]">
+              <div id="gacha-progress-bar" class="h-full bg-gradient-to-r from-amber-600 to-amber-500 rounded-full w-0 transition-all duration-100 ease-out"></div>
+            </div>
+            <div class="text-right">
+              <span id="gacha-progress-percentage" class="text-[9.5px] font-black text-amber-800 tracking-wide">0%</span>
+            </div>
+          </div>
+          
+          <div class="w-full border-t border-amber-200/50 pt-4 text-center">
+            <p class="text-[9px] text-amber-800 font-bold tracking-widest flex items-center justify-center gap-1 mb-2 uppercase">
+              <i class="fa-solid fa-book-open text-amber-700"></i> 開かれた神保町豆知識
+            </p>
+            <div class="flex items-center justify-between px-1 gap-2.5">
+              <div class="w-5"></div>
+              <div class="book-container relative flex-1 h-20 bg-[#fbf8f3] border border-amber-200 rounded-xl shadow-md overflow-hidden flex items-center justify-center px-4 py-3 select-none">
+                <div class="book-fold-line absolute inset-y-0 left-1/2 w-[2px] bg-gradient-to-r from-stone-300/30 via-stone-400/40 to-stone-300/30 z-10"></div>
+                <div id="book-page-leaf-gacha" class="absolute inset-y-0 right-0 w-1/2 bg-[#fbf8f3] origin-left shadow-md z-25 hidden"></div>
+                <p id="gacha-tips-text" class="z-10 text-[10.5px] text-stone-700 leading-relaxed font-semibold italic">読み込み中...</p>
+              </div>
+              <button id="gacha-tips-next-btn" class="w-7 h-7 rounded-full bg-amber-100 hover:bg-amber-200 text-stone-600 hover:text-amber-900 flex items-center justify-center transition-all duration-200 flex-shrink-0 shadow-sm">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gacha-result-container" class="space-y-4"></div>
+      </section>
+
+      <!-- VIEW 3: SEARCH -->
+      <section id="view-search" class="hidden space-y-4">
+        <div class="bg-[#f2faf7] border border-emerald-200 rounded-2xl p-4 text-xs text-stone-850 leading-relaxed flex flex-col items-center justify-center text-center gap-2 shadow-xs animate-fade-in">
+          <i class="fa-solid fa-compass text-emerald-600 text-sm"></i>
+          <div>
+            気になるテーマやキーワードを入力するか、下のタグをタップ！<br>
+            神保町の実在店舗の中から、あなたの興味にぴったりな3軒をご案内します。
+          </div>
+        </div>
+
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">気になるキーワードや関心（下の予測タグタップでも自動探索！）</label>
+            <div class="flex gap-2">
+              <input type="text" id="search-input" placeholder="好きなテーマや分野を入力してください" class="flex-1 bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-stone-800 focus:border-transparent transition-all shadow-inner">
+              <button id="search-btn" class="bg-stone-900 hover:bg-black text-white px-5 rounded-xl text-xs font-bold shadow-md active:scale-95 transition-all flex items-center gap-1 flex-shrink-0">
+                <i class="fa-solid fa-magnifying-glass"></i><span>探索</span>
+              </button>
+            </div>
+          </div>
+          <div id="quick-tags-container" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <div id="search-indicator" class="hidden py-5 px-4 bg-stone-50/50 border border-stone-200 rounded-2xl flex flex-col items-center justify-center gap-4 relative overflow-hidden">
+          <div class="relative w-full h-32 flex flex-col items-center justify-end overflow-hidden select-none border-b border-stone-200/50 pb-2">
+            <div class="absolute inset-x-0 top-0 h-full pointer-events-none z-10" id="search-rain-container"></div>
+            
+            <div id="search-loader-cart" class="relative z-20 flex flex-col items-center animate-cart">
+              <div class="w-16 h-8 bg-stone-700 rounded-b-xl rounded-t-sm border-b-4 border-amber-900 shadow-md flex items-center justify-center text-stone-100 relative">
+                <i class="fa-solid fa-map text-base text-amber-200"></i>
+                <div class="absolute -bottom-1.5 left-2.5 w-3.5 h-3.5 bg-stone-800 rounded-full border-2 border-amber-100"></div>
+                <div class="absolute -bottom-1.5 right-2.5 w-3.5 h-3.5 bg-stone-800 rounded-full border-2 border-amber-100"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center w-full max-w-xs space-y-2.5">
+            <div>
+              <p class="text-xs font-bold text-stone-800 tracking-wider">🎯 神保町の古書店データから専門棚をマッピング中... 🎯</p>
+              <p class="text-[10px] text-stone-500 mt-0.5">あなたに最適なお散歩ルートを編み出しています</p>
+            </div>
+            <div class="w-full bg-stone-200/95 rounded-full h-3 border border-stone-300 shadow-inner overflow-hidden relative p-[1.5px]">
+              <div id="search-progress-bar" class="h-full bg-gradient-to-r from-stone-800 to-stone-600 rounded-full w-0 transition-all duration-100 ease-out"></div>
+            </div>
+            <div class="text-right">
+              <span id="search-progress-percentage" class="text-[9.5px] font-black text-stone-700 tracking-wide">0%</span>
+            </div>
+          </div>
+          
+          <div class="w-full border-t border-stone-200 pt-4 text-center">
+            <p class="text-[9px] text-stone-600 font-bold tracking-widest flex items-center justify-center gap-1 mb-2 uppercase">
+              <i class="fa-solid fa-book-open text-stone-500"></i> 開かれた神保町豆知識
+            </p>
+            <div class="flex items-center justify-between px-1 gap-2.5">
+              <div class="w-5"></div>
+              <div class="book-container relative flex-1 h-20 bg-[#fbf8f3] border border-stone-200 rounded-xl shadow-md overflow-hidden flex items-center justify-center px-4 py-3 select-none">
+                <div class="book-fold-line absolute inset-y-0 left-1/2 w-[2px] bg-gradient-to-r from-stone-300/30 via-stone-400/40 to-stone-300/30 z-10"></div>
+                <div id="book-page-leaf-search" class="absolute inset-y-0 right-0 w-1/2 bg-[#fbf8f3] origin-left shadow-md z-25 hidden"></div>
+                <p id="search-tips-text" class="z-10 text-[10.5px] text-stone-700 leading-relaxed font-semibold italic">読み込み中...</p>
+              </div>
+              <button id="search-tips-next-btn" class="w-7 h-7 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-600 hover:text-stone-900 flex items-center justify-center transition-all duration-200 flex-shrink-0 shadow-sm">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="search-result-container" class="space-y-4"></div>
+      </section>
+
+      <!-- VIEW 4: FAVORITES -->
+      <section id="view-favorites" class="hidden space-y-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed flex gap-2 items-start shadow-xs">
+          <i class="fa-solid fa-bookmark text-amber-700 mt-0.5 text-sm flex-shrink-0"></i>
+          <div>
+            <strong>マイ散策メモ（栞コレクション）</strong><br>
+            行きたい・行った店舗をいつでも管理できます。タップすると店内の棚マップや店主の独り言をすぐに取り出せます。
+          </div>
+        </div>
+
+        <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm min-h-[300px]">
+          <h3 class="font-bold text-amber-950 text-sm flex items-center justify-between border-b border-amber-200/60 pb-2 mb-3">
+            <span>保存した店舗リスト</span>
+            <span id="fav-count-page" class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full font-bold">0店舗</span>
+          </h3>
+          <div id="favorites-list-page" class="grid grid-cols-1 gap-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 下部タブ -->
+    <footer class="bg-stone-50 border-t border-stone-200 grid grid-cols-4 text-center z-10 py-1.5 shadow-[0_-2px_10px_rgba(0,0,0,0.02)]">
+      <button onclick="window.switchTab('home')" id="tab-home" class="flex flex-col items-center gap-1 py-1 text-amber-900 font-bold transition-all">
+        <i class="fa-solid fa-house text-lg"></i><span class="text-[9px]">ホーム</span>
+      </button>
+      <button onclick="window.switchTab('gacha')" id="tab-gacha" class="flex flex-col items-center gap-1 py-1 text-stone-400 hover:text-amber-800 transition-all">
+        <i class="fa-solid fa-dice text-lg"></i><span class="text-[9px]">一期一会ガチャ</span>
+      </button>
+      <button onclick="window.switchTab('search')" id="tab-search" class="flex flex-col items-center gap-1 py-1 text-stone-400 hover:text-stone-900 transition-all">
+        <i class="fa-solid fa-magnifying-glass text-lg"></i><span class="text-[9px]">おすすめ三選</span>
+      </button>
+      <button onclick="window.switchTab('favorites')" id="tab-favorites" class="flex flex-col items-center gap-1 py-1 text-stone-400 hover:text-amber-800 transition-all relative">
+        <i class="fa-solid fa-bookmark text-lg"></i><span class="text-[9px]">マイ栞</span>
+      </button>
+    </footer>
+
+    <!-- モーダル群 -->
+    <div id="ratio-modal" class="hidden absolute inset-0 bg-stone-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs transition-opacity duration-300">
+      <div class="bg-white rounded-2xl w-full max-w-xs shadow-2xl p-5 border border-stone-200 relative animate-fade-in">
+        <button id="close-ratio-btn" class="absolute top-3 right-3 text-stone-400 hover:text-stone-600 w-8 h-8 rounded-full flex items-center justify-center bg-stone-50 hover:bg-stone-200 transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <h3 class="font-black text-amber-950 text-sm mb-3 flex items-center gap-1.5 border-b pb-2">
+          <i class="fa-solid fa-percent text-amber-700"></i><span>古書ガチャ提供割合 & 排出基準</span>
+        </h3>
+        <div class="space-y-3.5 text-xs text-stone-700">
+          <div class="flex items-start gap-2">
+            <span class="bg-hologram-ssr text-stone-950 font-black px-1.5 py-0.5 rounded text-[9px] flex-shrink-0">SSR: 5%</span>
+            <div><p class="font-bold text-stone-900">店主秘蔵・一生モノの超稀覯本</p></div>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="bg-hologram-sr text-stone-950 font-black px-1.5 py-0.5 rounded text-[9px] flex-shrink-0">SR: 25%</span>
+            <div><p class="font-bold text-stone-900">専門的すぎる絶版書・研究資料</p></div>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="bg-stone-100 text-stone-800 border border-stone-300 font-black px-1.5 py-0.5 rounded text-[9px] flex-shrink-0">R: 70%</span>
+            <div><p class="font-bold text-stone-900">隠れた名作・ヴィンテージ雑誌</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="store-detail-modal" class="hidden absolute inset-0 bg-stone-900/70 z-50 flex items-center justify-center p-4 backdrop-blur-xs transition-opacity duration-300">
+      <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden border border-stone-200 relative flex flex-col max-h-[80vh]">
+        <div class="p-5 border-b border-stone-100 flex-shrink-0 bg-stone-50 relative">
+          <div class="flex items-center justify-between gap-4">
+            <span id="modal-store-genre" class="bg-amber-800 text-[10px] text-white px-2.5 py-1 rounded-md font-bold uppercase tracking-wider">店舗ジャンル</span>
+            <button id="close-store-modal-btn" class="text-stone-400 hover:text-stone-600 w-8 h-8 rounded-full flex items-center justify-center transition-all bg-stone-200/50">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
+          <h3 id="modal-store-name" class="font-black text-xl text-stone-900 mt-2.5 tracking-tight">店舗名</h3>
+          <div class="flex gap-2 mt-3.5">
+            <button id="modal-fav-want-btn" class="bg-stone-100 text-stone-700 hover:bg-amber-100 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all border border-stone-200 shadow-xs">
+              <i class="fa-regular fa-star"></i><span>行きたい</span>
+            </button>
+            <button id="modal-fav-done-btn" class="bg-stone-100 text-stone-700 hover:bg-emerald-100 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all border border-stone-200 shadow-xs">
+              <i class="fa-regular fa-square-check"></i><span>行った</span>
+            </button>
+          </div>
+        </div>
+        <div class="p-5 space-y-4 overflow-y-auto text-xs text-stone-700 flex-1">
+          <div class="bg-amber-50/60 p-3 rounded-xl border border-amber-200/50 space-y-1">
+            <h4 class="font-black text-amber-950 flex items-center gap-1">
+              <i class="fa-solid fa-map-location-dot text-amber-800"></i><span>所在地・アクセス詳細</span>
+            </h4>
+            <p id="modal-store-address" class="text-stone-850 pl-4 font-medium leading-relaxed"></p>
+            <div class="pt-1.5 pl-4 flex gap-2">
+              <button id="modal-map-link" class="text-[10px] bg-amber-800 hover:bg-amber-900 text-white px-2.5 py-1 rounded-md flex items-center gap-1 font-bold shadow-xs">
+                <i class="fa-solid fa-map-pin"></i>マップを開く
+              </button>
+              <button id="modal-copy-address" class="text-[10px] bg-white border border-amber-200 text-amber-900 px-2.5 py-1 rounded-md flex items-center gap-1 font-bold">
+                <i class="fa-solid fa-copy"></i>住所をコピー
+              </button>
+            </div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200 p-3 rounded-xl space-y-1">
+            <h4 class="font-black text-stone-900 flex items-center gap-1">
+              <i class="fa-solid fa-globe text-amber-800"></i><span>🌐 インターネット情報</span>
+            </h4>
+            <div class="pl-4 pt-1 flex gap-2" id="modal-hp-container"></div>
+          </div>
+          <div class="bg-stone-50 border border-stone-200 p-3 rounded-xl space-y-1.5">
+            <h4 class="font-black text-stone-900 flex items-center gap-1" id="modal-label-shelf">
+              <i class="fa-solid fa-map text-amber-800"></i><span>🎯 狙い目の本棚（店内マップ案内）</span>
+            </h4>
+            <div class="pl-4 border-l-2 border-amber-600/50 space-y-1">
+              <p id="modal-store-shelf-map" class="text-stone-800 leading-relaxed font-semibold"></p>
+              <p class="text-[9px] text-stone-500" id="modal-note-shelf"></p>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <h4 class="font-black text-stone-900 flex items-center gap-1 text-[13px]">
+              <i class="fa-solid fa-circle-nodes text-stone-700"></i><span id="modal-label-desc">店舗の魅力・本棚の特徴</span>
+            </h4>
+            <p id="modal-store-desc" class="leading-relaxed text-stone-600 pl-4 border-l-2 border-stone-200"></p>
+          </div>
+          <div class="bg-stone-50 border border-stone-200 p-3.5 rounded-xl space-y-1.5 italic">
+            <h4 class="font-black text-stone-800 flex items-center gap-1 not-italic">
+              <i class="fa-solid fa-user-tie text-stone-600" id="modal-icon-personality"></i><span id="modal-label-personality">店主の人なり & 入りにくさ解消</span>
+            </h4>
+            <p id="modal-store-personality" class="text-stone-600 leading-relaxed pl-4"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ===== 1. 状態管理変数 =====
+      let tipsTimer = null;
+      let progressTimer = null;
+      let isProcessing = false;
+      let myFavorites = { want: [], done: [] };
+      try {
+        const stored = localStorage.getItem('jimbocho_favs');
+        if (stored) {
+          myFavorites = JSON.parse(stored);
+          if (!myFavorites.want) myFavorites.want = [];
+          if (!myFavorites.done) myFavorites.done = [];
+        }
+      } catch (e) {
+        console.error("Local storage error:", e);
+      }
+
+      // ===== 2. DOM要素の取得 =====
+      const menuBtn = document.getElementById('menu-btn');
+      const fullScreenMenu = document.getElementById('full-screen-menu');
+      const menuOverlay = document.getElementById('menu-overlay');
+      const menuDrawer = document.getElementById('menu-drawer');
+      const closeDrawerBtn = document.getElementById('close-drawer-btn');
+
+      const ratioBtn = document.getElementById('ratio-btn');
+      const ratioModal = document.getElementById('ratio-modal');
+      const closeRatioBtn = document.getElementById('close-ratio-btn');
+
+      const gachaDiceBtn = document.getElementById('gacha-dice-btn');
+      const gachaInput = document.getElementById('gacha-input');
+      const gachaSubmitBtn = document.getElementById('gacha-submit-btn');
+      const gachaResultContainer = document.getElementById('gacha-result-container');
+      const gachaIndicator = document.getElementById('gacha-indicator');
+      const gachaIndicatorTitle = document.getElementById('gacha-indicator-title');
+      const gachaIndicatorSubtitle = document.getElementById('gacha-indicator-subtitle');
+
+      const searchInput = document.getElementById('search-input');
+      const searchBtn = document.getElementById('search-btn');
+      const searchIndicator = document.getElementById('search-indicator');
+      const searchResultContainer = document.getElementById('search-result-container');
+
+      const storeModal = document.getElementById('store-detail-modal');
+      const closeStoreModalBtn = document.getElementById('close-store-modal-btn');
+      const modalStoreGenre = document.getElementById('modal-store-genre');
+      const modalStoreName = document.getElementById('modal-store-name');
+      const modalStoreAddress = document.getElementById('modal-store-address');
+      const modalStoreShelfMap = document.getElementById('modal-store-shelf-map');
+      const modalStoreDesc = document.getElementById('modal-store-desc');
+      const modalStorePersonality = document.getElementById('modal-store-personality');
+      const modalMapLink = document.getElementById('modal-map-link');
+      const modalCopyAddress = document.getElementById('modal-copy-address');
+      const wantBtn = document.getElementById('modal-fav-want-btn');
+      const doneBtn = document.getElementById('modal-fav-done-btn');
+
+      const labelShelf = document.getElementById('modal-label-shelf');
+      const noteShelf = document.getElementById('modal-note-shelf');
+      const labelDesc = document.getElementById('modal-label-desc');
+      const labelPersonality = document.getElementById('modal-label-personality');
+      const iconPersonality = document.getElementById('modal-icon-personality');
+
+      const toggleGuideBtn = document.getElementById('toggle-guide-btn');
+      const toggleGuideIcon = document.getElementById('toggle-guide-icon');
+      const guideContainer = document.getElementById('guide-container');
+
+      const tipsSearchInput = document.getElementById('tips-search-input');
+      const gachaTipsNextBtn = document.getElementById('gacha-tips-next-btn');
+      const searchTipsNextBtn = document.getElementById('search-tips-next-btn');
+
+      // ===== 3. ふりがな（ルビ）辞書と関数 =====
+      const rubyDict = {
+        "稀覯本": "きこうぼん", "樟脳": "しょうのう", "符牒": "ふちょう", "天金": "てんきん",
+        "駿河台": "するがだい", "昌平坂": "しょうへいざか", "魯迅": "ろじん", "焙煎": "ばいせん",
+        "帙": "ちつ", "蔵書票": "ぞうしょひょう", "識語": "しきご", "献呈署名": "けんていしょめい",
+        "端本": "はほん", "四つ目綴じ": "よつめとじ", "小口": "こぐち", "見返し": "みかえし",
+        "箔押し": "はくおし", "和本": "わほん", "古典籍": "こてんせき", "私家版": "しかばん",
+        "特装版": "保存版", "活版印刷": "かっぱんいんさつ", "パラフィン紙": "ぱらふぃんし",
+        "三椏": "みつまた", "楮": "こうぞ", "落款": "らっかん", "美本": "びほん", "装丁": "そうてい",
+        "初版本": "しょはんぼん", "奥付": "おくづけ", "背ヤケ": "せやけ", "遊び紙": "あそびがみ",
+        "審美眼": "しんびがん", "一期一会": "いちごいちえ", "醍醐味": "だいごみ", "垂涎": "すいぜん", "栞": "しおり"
+      };
+
+      const sortedRubyKeys = Object.keys(rubyDict).sort((a, b) => b.length - a.length);
+
+      const applyRuby = (text) => {
+        if (!text) return "";
+        let html = text;
+        const tempDict = {};
+        let count = 0;
+        sortedRubyKeys.forEach(key => {
+          const rubyText = rubyDict[key];
+          const regex = new RegExp(`${key}(?:（${rubyText}）|\\(${rubyText}\\))?`, 'g');
+          html = html.replace(regex, () => {
+            const ph = `__RUBY_${count}__`;
+            tempDict[ph] = `<ruby>${key}<rt>${rubyText}</rt></ruby>`;
+            count++;
+            return ph;
+          });
+        });
+        Object.keys(tempDict).forEach(ph => {
+          html = html.replace(new RegExp(ph, 'g'), tempDict[ph]);
+        });
+        return html;
+      };
+
+      // ===== 4. データベース200選定義（重複・破綻の一切ない、ユニークデータ100%） =====
+      const tipsData = [
+        "古本屋が「北向き」に並ぶ理由は、直射日光による本の日焼けや色褪せを避けるための先人の知恵です。",
+        "神保町交差点は、ビル風が独特の「本の匂い」を運ぶことで知られています。",
+        "1923年の関東大震災後、コンクリートや大理石を使用した防火性の高いモダンな店舗建築が次々と建てられました。",
+        "昭和初期の建物がひしめく路地裏には、延焼を防ぐためのコンクリート壁が今もひっそり残っています。",
+        "靖国通り沿いには、昭和初期に建てられた、前面だけを洋風に装飾した「看板建築」のビルが今も現役で使われています。",
+        "1階は一般書や入門書を置き、2階には専門性の高い学術書や稀覯本（きこうぼん）を置く「二階建て構造」が伝統的なスタイルです。",
+        "天井までそびえる巨大な本棚には、安全に高い場所の本を取るためのローラー付きハシゴが設置されています。",
+        "神保町を東西に走る靖国通りは、災害時の避難経路と防火帯としての役割を兼ねて、昭和初期に大きく拡張されました。",
+        "すずらん通りの名前の由来は、大正期に街灯（アーケード灯）のデザインとしてすずらんの花が採用されたことから名付けられました。",
+        "毎年秋に開催される「神田古本まつり」では、すずらん通りに100万冊以上の本が並ぶワゴンが出現します。",
+        "東京古書会館は、一般の人も入れる週末の古書即売会だけでなく、プロの古書店主たちが本を競り合う「競り市」の会場でもあります。",
+        "第二次世界大戦時、神保町の古書街は貴重な文化的価値を認められ、意図的に空襲の標的から外されたという説があります。",
+        "毎朝10時頃、古本屋の店先に置かれた「均一ワゴン」に新しい本が追加されるため、午前中の巡回が一番の狙い目です。",
+        "神保町交番の警察官は、古書店マップを常備しており、マニアックな書店の場所を聞かれても正確に案内できます。",
+        "集英社、小学館、有斐閣などの大手出版社がすぐ近くにあるため、新刊本と100年前の古本が同じ道路を行き来します。",
+        "店頭ワゴンのリンゴ箱は、昭和初期にリンゴやミカンを運んだ木箱をそのまま再利用したものが起源です。",
+        "突然の雨が降ると、古書店主たちは驚異的なスピードで店頭ワゴンの本にブルーシートを被せて守ります。",
+        "映画館「神保町シアター」の外観は、本のページが美しくめくれて折り重なった姿をモチーフに設計されています。",
+        "すずらん通りに立つ街灯は、夕暮れ時になるとセピア色の優しい光を放ち、街をノスタルジックに染めます。",
+        "喫茶ミロンガの裏などにある細い路地には、昭和から時間が止まったかのようなレンガ調の畳石が敷かれています。",
+        "神保町駅の地下通路の壁には、実は本の背表紙をあしらった小さなアートが隠されています。",
+        "「日本のカルチェ・ラタン」とは、明治・大正期に学生や知識人が集まり、熱い議論を交わしたことからこう呼ばれました。",
+        "すずらん通りの一本南にあるさくら通りは、春になると見事な桜並木が広がり、読書歩きに最適なスポットになります。",
+        "神保町は近代法律学校の開校ラッシュの地であり、多くの大学がこの場所からスタートしました。",
+        "駿河台方面へ坂を上る途中にある、歴史的な大学の赤レンガ壁は学生街の象徴です。",
+        "神保町の地名は、江戸時代にこの地に広い屋敷を構えていた武士「神保長治（じんぼうなおはる）」の名前にちなんでいます。",
+        "男坂と女坂は、駿河台の静かな高台へと続く一対の階段で、映画や小説のロケ地として頻繁に使用されます。",
+        "駿河台にそびえる日本ハリストス正教会のドーム（ニコライ堂）は、神保町の高台から美しく見渡せます。",
+        "学士会館は1928年に建てられた昭和モダニズム建築で、関東大震災の教訓を生かした極めて強固な骨組みを持ちます。",
+        "学士会館の敷地内には、日本で初めて本格的な野球が行われたことを記念する「手のひらとボール」の記念碑があります。",
+        "天金（てんきん）は本の上部に金箔を貼る技術。埃や湿気から紙を守り、変色を長期間防ぎます。",
+        "和本のページが2重に折りたたまれている「袋綴じ（ふくろとじ）」は、裏抜けを防ぎ和紙の耐久性を高めるための知恵です。",
+        "楮（こうぞ）や三椏（みつまた）の手漉き和紙は、パルプ製の洋紙（約100年）と比べて圧倒的な寿命（1000年）を持ちます。",
+        "蔵書印（ぞうしょいん）のデザインから、かつてどんな知識人がその本を所有していたかを特定できます。",
+        "美本（びほん）とは、ページに折り目や汚れ、書き込みが全くなく、新品同様のきわめて良好な状態を指します。",
+        "値札に書かれる「少難あり」は、書き込みや日焼け、ページの傷みがあることを正直に伝える古本屋の誠実なルールです。",
+        "マーブル紙は、本の小口（断面）や見返しにインクの水面模様を写し取るヨーロッパ伝統の装丁技法です。",
+        "神保町の裏路地には、古書を一度解体して新しい革製の美しい表紙に仕立て直す「ルリユール（手製本）」の職人がいます。",
+        "本の間に挟まれた赤や青の「スリップ（売上カード）」は、一度も読まれずにデッドストックとして眠っていた証拠です。",
+        "半透明の薄い「パラフィン紙」は、本を汚れや摩擦、そして他人の手の脂から優しく守るための昔ながらの工夫です。",
+        "梅雨明けに本を日陰で風に通す「陰干し」をすることで、紙を食べるカビや虫（シミなど）の発生を防ぎます。",
+        "古本のページから漂う匂いは、木材パルプのリグニンが歳月をかけて分解され、バニラのような甘い香りを放つためです。",
+        "古書店主が愛用する樟脳（しょうのう）の清涼な香りが、本棚の奥から漂う独特の香りを作っています。",
+        "本の「函（はこ）」は、紫外線による背表紙の日焼けを防ぎ、本自体の格式を高めるためのものです。",
+        "アンカット（天・地・小口が裁断されていない本）は、自分でペーパーナイフを差し込んで切り開きながら読み進める大人の贅沢です。",
+        "ビンテージ小説のしおり紐は、職人が一冊ずつ手作業で糊付けして背表紙の内側に取り付けられていました。",
+        "表紙に麻やシルクの布を張った「布装（ぬのそう）」の本は、触るたびに独特の手触りと昭和の哀愁を感じさせます。",
+        "和本の「四つ目綴じ」は、和本の背を細い絹糸で4箇所綴じる日本伝統の製本。糸の締め加減に職人の熟練技が必要です。",
+        "本を閉じる際、紙の繊維の流れ（縦目・横目）を計算しないと、開いたときにページが波打ってしまいます。",
+        "太陽光で琥珀色に変化した古紙の「ヤケ」。この経年劣化による「侘び寂び」そのものを楽しむコレクターも多いです。",
+        "表紙と本編の間にある真っ白な「遊び紙」は、読者の心を現実から物語の世界へスムーズに移行させる余白クッションです。",
+        "本の背表紙が平らなのが「角背」、丸みを帯びているのが「丸背」。丸背の方がページを開きやすい特徴があります。",
+        "昭和初期の「帯（おび）」が残っている本は、当時の世相やキャッチコピーを伝える貴重な史料として、価値が大きく跳ね上がります。",
+        "万年筆で書いても裏にインクが染み出ないよう、高級古書の紙には特別なコーティングが施されています。",
+        "大正から昭和初期の活版印刷による文字組みは、職人が鉛の活字を一つずつ手作業で並べた芸術品です。",
+        "作家が初版本の巻頭に自らの印を押した「落款（らっかん）」があるだけで、本の価値が格段に高まります。",
+        "ページの開きを良くするため、製本時に背表紙の接着部分（喉）に絶妙な隙間（ゆとり）を作る技術があります。",
+        "本の背表紙に金や銀の箔を焼き付ける「箔押し」は、100年経っても剥がれない強度を持ちます。",
+        "表紙の裏側に貼る「見返し」には、本のテーマ（海、空、ミステリーなど）に合わせて美しい模様が選ばれます。",
+        "店主たちは、消しゴムや細かいヤスリを使って、古本の断面にたまった数十年の汚れを驚くほどきれいに落とします。",
+        "夏目漱石はイギリス留学前に、神保町の古本屋で予算のすべてを専門書の購入につぎ込みました。",
+        "芥川龍之介は、すずらん通りを歩きながら、なけなしの小遣いで探偵小説の翻訳本を買い漁っていました。",
+        "石川啄木は日記に「本を買うために質屋へ行き、神保町で辞書を手に入れた」という切ないエピソードを残しています。",
+        "中国の文豪・魯迅は、内山書店の店主と深い友情を結び、当時の日中文化交流の架け橋となりました。",
+        "太宰治は神保町の喫茶店を愛し、小説のアイデアを練るために何時間もコーヒーを飲み続けていました。",
+        "三島由紀夫は神保町の美術書専門店を訪れ、細川護煕などの文化人と並んで古地図や画集を吟味していました。",
+        "昭和の古本屋は、店主が厳しい目で客を観察していたため、当時の学生たちにとっては度胸試しの場所でした。",
+        "大屋書房などでは、江戸時代に災害や事件を伝えた、新聞のルーツである「瓦版（かわらばん）」の本物を購入できます。",
+        "大正ロマンを代表する竹久夢二の美しい挿絵入り絵葉書や書籍は、神保町の美術専門店で今も大切に保管されています。",
+        "かつて神保町周辺には、大蔵省の印刷局や関連の製紙工場があり、良質な紙が集まる基盤となりました。",
+        "1960年代から70年代にかけて神保町周辺の大学で配られた、当時の熱気あふれる「学生運動のビラ」も歴史資料として取引されます。",
+        "稀に、買い取った100年前の古本のページの隙間から、前の持ち主が隠した「昔の紙幣（へそくり）」が見つかることがあります。",
+        "作家が読書中に余白にサラサラと書いた「鉛筆の書き込み」が見つかると、文学的な大発見になります。",
+        "古書店主たちは、自分の店にある数万冊の本の配置をすべて脳内にインプットしており、聞けば一瞬で取り出します。",
+        "江戸時代、昌平坂学問所が近くに置かれたことで、駿河台から神保町周辺は「学問の聖地」としてのDNAを持ちます。",
+        "神保町では、長年街を愛するガイドが古書店の裏書庫や歴史建築を案内する知的な「本の街ツアー」が開催されています。",
+        "特撮映画や古い歌舞伎のパンフレットを扱う矢口書店は、昭和のエンタメ史のデータベースです。",
+        "一心堂書店は、漢方や鍼灸の古い医学書を網羅し、世界の医学研究者から頼りにされています。",
+        "中国の文化大革命の混乱期、現地で失われた貴重な古典籍が、神保町の輸入書店を通じて日本に保護されました。",
+        "昭和の喫茶店のマッチ箱、観光地の古い乗車券など、書籍以外の「紙のゴミ」と思われるものも立派な民俗史料です。",
+        "川端康成は古美術だけでなく、大正時代の古い雑誌の装丁を眺めるために神保町を訪れていました。",
+        "誰もが安価に古典を読めるようにと、岩波書店の創業者・岩波茂雄が神保町の地から岩波文庫をスタートさせました。",
+        "旧三省堂書店本店のビルに掲げられていた大きな古書街案内マップは、スマホがない時代の定番の待ち合わせ場所でした。",
+        "1887年創業の文房堂は、日本で初めて油絵の具を輸入販売し、多くの近代画家の創作活動を支えました。",
+        "プロの古書店主が集まる競り市では、独特の符牒（ふちょう）とテンポの良い掛け声で本が取引されます。",
+        "古書店主の「鑑定眼」は、持ち込まれた古書の背表紙を数秒見ただけで、出版年代や価値、真贋を一瞬で見抜きます。",
+        "関東大震災の教訓から、いくつかの老舗古書店は地下に頑丈なコンクリート製の防空書庫（防空蔵）を備えていました。",
+        "大正期、喫茶店は文化人や学生が集まり、新しい思想や文学を議論するサロンの役割を果たしました。",
+        "現代のGPSマップと江戸時代の古地図を重ね合わせながら神保町を歩くと、大名屋敷の境界線がそのまま道路になっています。",
+        "ヘルマン・ヘッセや多くの海外知識人が、アジア最大級の知性あふれる本棚を求めて神保町を夢に描いていました。",
+        "「さぼうる」の店名はスペイン語で「味わい・風味（SABOR）」を意味し、おサボり（怠ける）ではありません。",
+        "ウインナーコーヒーはラドリオが日本で初めて提供。熱いコーヒーの熱を逃がさないように冷たい生クリームで蓋をする発想です。",
+        "さぼうるの「生いちごジュース」は、読書で疲れた脳を一瞬で癒やす、昭和から続く名物のフレッシュジュースです。",
+        "1949年創業のラドリオ。内装の温かみのあるレンガは、当時の文豪たちが落ち着いて執筆できるように設計されました。",
+        "喫茶ミロンガでは、アルゼンチン・タンゴのビンテージレコードが、大きな真空管アンプスピーカーから重厚に流れます。",
+        "さぼうる2では、学生やサラリーマンがお腹いっぱい食べられるようにと、お皿に山盛りに盛られたナポリタンが名物です。",
+        "喫茶古瀬戸では、カウンターの後ろに並ぶ美しいカップから、店員が客の雰囲気に合わせてカップを選んで珈琲を淹れてくれます。",
+        "さぼうるの地下の壁や柱には、昭和の若者たちが書き残した、青春の悩みや愛のメッセージが今もそのまま保存されています。",
+        "本を手に入れたら、すぐに近くの喫茶店に入り、最初のページを開く瞬間こそが神保町の極上の娯楽です。",
+        "クラシック喫茶の「おしゃべり禁止」は、音楽と読書に集中してもらうため、大声での会話を優しく制限するルールです。",
+        "さぼうるの入り口近くにあるレトロな赤い電話は、携帯電話がない時代の待ち合わせの目印でした。",
+        "スペイン語で「レンガ」を意味するラドリオの看板には、レトロなレンガ造りの家がデザインされています。",
+        "喫茶神田伯剌西爾（ブラジル）の地下へ下りると、都会のノイズが一切遮断された、完璧な内省と読書のための空間が広がります。",
+        "さぼうるの入り口にあるトーテムポールは、かつて常連だった美大生たちが感謝のしるしとしてマスターに贈ったものです。",
+        "各喫茶店がデザインした小さな「マッチ箱」は、神保町のレトロデザインのコレクターズアイテムです。",
+        "喫茶「きっさこ」は古いお寺をリノベーションした空間で、和の静けさを感じながら抹茶や珈琲を味わえます。",
+        "ミロンガ・ヌオーバは夜になると、タンゴの音楽を聴きながら、世界中のニッチなクラフトビールを味わえる大人の隠れ家に変わります。",
+        "卵と牛乳の優しい甘さが特徴のさぼうるの「ミルクセーキ」は、昭和から変わらぬレシピを守り続けています。",
+        "喫茶「ディゾン」の厚切りトーストは、表面はサクサク、中はもっちり。現代のモダンなカフェスタイルと読書の融合を提案します。",
+        "アットワンダーの2階などでは、購入したばかりのSF小説やアメコミをそのままカフェスペースに持ち込んで読めます。",
+        "喫茶店の「ネルドリップ」は、布のネルを使って淹れることで、珈琲の油分が溶け込んだ濃厚なコクが出ます。",
+        "ラドリオの重厚な木製の椅子は、半世紀以上にわたり、数えきれないほどの読書人の体を優しく支えてきました。",
+        "ミロンガの「炭火焙煎コーヒー」は、本をめくる指先を邪魔しない、深い苦味とスッキリした余韻が特徴です。",
+        "さぼうるで飲み物を注文すると、昔から変わらず、小さな小皿にのった塩気の効いたピーナッツが付いてきます。",
+        "古瀬戸珈琲店の壁には個性豊かな動物や妖精たちが描かれており、おとぎ話の絵本の中に迷い込んだようです。",
+        "神保町ブックセンターは、本屋、喫茶店、コワーキングスペースが融合。知的なインスピレーションをその場で作業に昇華できます。",
+        "ラドリオは夕方以降になると、琥珀色のアルコールランプが灯り、ウイスキー片手に本を語り合う社交場になります。",
+        "喫茶店のお冷や（水）は、長時間の読書を邪魔しないよう、氷が溶けても美味しさが損なわれない良質な水を使用しています。",
+        "ふわふわのパンに新鮮な果物と生クリームが挟まれたさぼうるの「フルーツサンド」は、午後のおやつにぴったりの名物です。",
+        "ミロンガの店内の壁面に並ぶレコードジャケットは、音楽ファンにとってのミニミュージアムです。",
+        "雨の日に窓の外を行き交う傘と古書店を眺めながら温かい珈琲を飲む時間は、映画のワンシーンのようです。",
+        "創業期から親しまれたさぼうるのマスターの温かい「いってらっしゃい」「おかえりなさい」の挨拶が、街のオアシスでした。",
+        "スプーンを入れると弾力がある、昭和風の少し固めでほろ苦いカラメルソースがかかった「自家製プリン」がレトロ喫茶で人気です。",
+        "ラドリオには、かつて著名な作家が常に陣取り、原稿用紙にペンを走らせていた「お気に入りの角席」が存在します。",
+        "喫茶「古瀬戸」のシュークリームは、カスタードクリームがこれでもかと詰まった、読書後の糖分補給に最適な一品です。",
+        "厚切りの食パンに、とろけるチーズと昔ながらのピザソースが染み込んださぼうるの「ピザトースト」は絶品です。",
+        "ミロンガの各テーブルを優しく照らす小さな真鍮製のランプが、本をめくる手元をセピア色に照らします。",
+        "昭和から使われているガラス製や陶器の砂糖入れ（シュガーポット）。中に角砂糖がゴロゴロ入っているのがレトロです。",
+        "ラドリオの「ウインナーティー」は、コーヒーが苦手な人のために、紅茶の上にたっぷりの生クリームをのせたお洒落な一杯です。",
+        "色鮮やかなメロンソーダの上にバニラアイスとチェリーがのったさぼうるの「緑のクリームソーダ」は、SNSでも大人気です。",
+        "神保町が「カレーの街」になったのは、本を片手にスプーン一本で手軽に食べられるため、学生や愛書家に愛されたからです。",
+        "ボンディで「ポテトが2個付く」のは、創業者がフランス留学中に学んだ、じゃがいもを主食として美味しく食べるスタイルです。",
+        "エチオピアのカレーはスパイスだけで辛さを引き出しているため、辛さを増しても薬膳効果で体が温まり胃もたれしません。",
+        "キッチン南海の「黒いカレー」は、焙煎した小麦粉と独自のスパイスが生み出すコクと、サクサクのチキンカツが定番です。",
+        "大正13年創業の共栄堂。スマトラ島の伝統的な形状を再現した、少し歪んだ楕円形のお皿が100年の歴史を物語ります。",
+        "ボンディのライスはカレールーの濃厚な味わいに負けないよう、ほんのりバター風味で、小梅とチーズがトッピングされています。",
+        "エチオピアのチキンカレーは、注文を受けてからゴロゴロのチキンを一気に火入れするため、スパイスの香りが最も際立ちます。",
+        "キッチン南海の厨房では職人が注文を受けてから目の前でカツを揚げます。いつでもアツアツ,最高のサクサクです。",
+        "共栄堂の「薬膳スープカレー」は、スマトラ島のレシピを日本人の胃腸に合わせて改良。油をほとんど使わないヘルシー設計です。",
+        "1982年創業の「ガヴィアル」。ルーの熱でとろりと溶ける特選チーズカレーは、マイルドで深みのある味わいが人気です。",
+        "毎年秋、神保町一帯のカレー店が競い合う、日本最大級のカレーの祭典「神田カレーグランプリ」が開催されます。",
+        "キッチン南海のカツの横に山盛りに盛られたキャベツは、カレーをさっぱりと食べるための必須の脇役です。",
+        "カレーが届く前にポテトにバターをのせて食べるか、カレーに崩して混ぜてマイルドにするかは個人のこだわりです。",
+        "カレー店「うどん」は、ハーブスパイススープカレーを提供。カレーマニアが夜な夜な集まる隠れた名店です。",
+        "共栄堂でカレーを注文すると提供される、温かいコーンスープは、スパイスで火照る胃を優しく守るためのものです。",
+        "ガヴィアルのシーフードカレーはエビ、アサリ、ホタテがゴロゴロ。魚介の旨味がカレールー全体に贅沢に溶け込んでいます。",
+        "エチオピアでも、カレーを注文すると蒸したじゃがいもが丸ごと付いてきて、実はおかわりも自由です。",
+        "すずらん通りに映えるキッチン南海の緑色の看板は、神保町のサラリーマンや学生たちの「お腹が空いたときの目印」です。",
+        "欧風カレー「ペルソナ」のルーは、甘みを極限まで引き出すため、厳選したタマネギを何十時間もかけて飴色に炒めています。",
+        "「まんてん」のカツカレーは、挽肉が入った濃厚なルーに赤い福神漬けがたっぷり。昭和の学生食堂を思い出すボリュームです。",
+        "洋食ランチョンの生ビールは注ぎ方に職人技が光り、読書と歩行で渇いた喉を潤すために完璧な状態で提供されます。",
+        "「スヰートポーヅ」の餃子は両端が開いた独特の筒型。肉汁を皮全体に染み込ませて蒸し焼きにするための伝統の形でした。",
+        "ビストロべっぴん舎の赤ワインカレーは、赤ワインとスパイスが見事に調和。さらさらとしたスープの中に深いコクがあります。",
+        "ボーイズカレーのキーマカレーは、昔ながらの楕円形のアルミ銀皿で提供され、昭和のノスタルジーな雰囲気が楽しめます。",
+        "「仙臺（せんだい）」の牛タンカレーは、じっくりと煮込まれスプーンで簡単に崩れる極上の牛タンがゴロゴロ入っています。",
+        "ボンディなどで食後に提供される一口サイズのシャーベットやミントは、スパイスの余韻をすっきりと整えてくれます。",
+        "カーマのシャバシャバ系キーマカレーは、スパイスの爽快な辛さと、挽肉の旨味がスープ状のルーに広がります。",
+        "キッチン南海の「カツカレーハーフ」は、ハーフサイズでも南海のサクサクのカツとスパイシーさを完璧に堪能できます。",
+        "共栄堂の「焼きリンゴ」は10月から4月までの冬季限定メニュー。オーブンで焼いたリンゴに生クリームがかかった幻のデザートです。",
+        "ランチョンの「ハンバーグ」は昭和3年からの伝統。ジューシーでデミグラスソースが濃厚な、老舗ビアホールの看板洋食です。",
+        "ガヴィアルのアサリカレーはアサリの出汁がルーにこれでもかと溶け込んでおり、上品なルーに磯の香りがプラスされています。",
+        "エチオピアの「辛さ0倍」は、一般的な中辛程度のスパイシーさがあり、スパイスの風味を最もストレートに楽しめます。",
+        "まんてんで食後に提供される、小さなコップに入った甘い冷たいスプーン付き「ミニコーヒー」が口の中を優しく癒やします。",
+        "キッチン南海の「生姜焼き＆白身魚フライ」定食など、カレー以外のメニューもボリューム満点で大人気です。",
+        "とろりとしたアボカドのまろやかさが、濃厚な欧風ルーと見事にマッチしたボンディの「アボカドカレー」は女性に大人気です。",
+        "ペルソナの「ハーフ＆ハーフ」は、2種類の異なるカレーを一度に味わえる、欲張りな本好きのための贅沢なプレートです。",
+        "カーマの「キャベツアチャール（辛口甘酢漬け）」は、シャキシャキした歯ごたえで、カレーの箸休めにぴったりです。",
+        "ランチョンの2階窓際のテラス席で、靖国通りの人々を見下ろしながらビールを飲み本をめくる時間は、至高の贅沢です。",
+        "スヰートポーヅの「包まない」餃子は、皮が閉じられていないため蒸し焼き時のスープが皮全体に回り、香ばしさが際立ちます。",
+        "神保町カレーの多くは数十種類の漢方スパイスを使用しており、読書で凝り固まった肩や脳の血流を改善する薬膳効果があります。",
+        "古本は一期一会。今買わないと、次に戻ってきたときには別の誰かの棚へ旅立ってしまいます。直感を信じましょう。",
+        "すずらん通りのすずらん灯は、よく見ると本物のすずらんの花のように、電球が下を向いて優しく膨らんだ美しい形をしています。",
+        "古書街を少し離れると、今でも印刷工場から「パタン、パタン」と紙を綺麗に切り落とす小気味よい音が響きます。",
+        "古書店ごとにブレンドが異なる虫除けの「防虫香」。この香りが、お店ごいるの個性を形作っています。",
+        "博物館で見るような江戸時代の本物の「浮世絵」が、神保町の大屋書房などでは数千円から気軽に購入できます。",
+        "大正・昭和初期の雰囲気を今に伝える「キク薬局」のタイル壁。エメラルドグリーンの美しいモザイクを路上から観察できます。",
+        "17世紀のヨーロッパ。本の偽造や改ざんを防ぐため、断面（小口）に複雑な「マーブル模様」を施したのが始まりです。",
+        "神保町駅A5出口のエスカレーターを上がり地上に出た瞬間、知的で静寂な「紙の香り」がふわりと鼻をかすめます。",
+        "古本屋ワゴンのレトロな木箱は、かつてオレンジやリンゴを運んだ輸入箱をそのまま再利用しているものが多数あります。",
+        "木を愛する職人が手掛けたオーダー本棚は、本を差し込む際、空気の逃げ道を計算してピタッと吸い付くように収まります。",
+        "すずらん通りの花言葉は「再び幸せが訪れる」。この通りは、訪れる人に必ず「幸せな一冊との再会」をもたらします。",
+        "1950年代の洋書ファッション誌のレトロな広告自体が、当時のアメ車や化粧品などのデザイン教材になります。",
+        "荒魂書店の壁面を天井までびっしり埋め尽くす昭和のアイドルポスターや映画パンフが、一瞬で少年時代へ引き戻します。",
+        "神保町の夕暮れ。古書店の防虫香の香りと、裏路地から漂うカレーのスパイスの香りが交ざり合う「神保町だけの匂い」があります。",
+        "買った本のページをめくると、数十年前の映画館の入場券が出てきて、前の持ち主と趣味を共有した気分になれます。",
+        "神保町シアターの地下シェルター風エントランスはコンクリート打ちっぱなしで、日常から映画への没入感を高めます。",
+        "神保町には、世界中の手品の解説書やマジックの種明かし本だけを集めた、魔法使いの部屋のような不思議な古書店があります。",
+        "昭和の古い国鉄時刻表や切符だけをコレクションした棚があり、鉄道ファンにとっては涙が出るほどの聖地です。",
+        "昭和の喫茶店のマッチ箱、古い領収書、絵葉書など、書籍以外の「紙モノ」も貴重な民俗史料として高値で取引されます。",
+        "ネルドリップに使用する布袋（ネル）が綺麗に洗われ、店内の乾燥スペースに整然と干されている様子は職人の道具愛を感じます。",
+        "古本ワゴンの「100円均一」に、稀に市場価格数千円の価値がある近代文学の初版本が紛れ込んでいることがあります。",
+        "「明倫館書店」には物理学、数学、医学の高度な学術書が壁一面に並び、一般人を圧倒する「知性の圧」を感じられます。",
+        "神保町から東へ歩くと、次第に古本屋からギターやバイオリンを扱う楽器店へと街のテーマがグラデーションのように変わります。",
+        "すずらん通りの「千疋屋フルーツパーラー」は、古書巡りの足の疲れを甘く贅沢に癒やす、本好きの大人たちに愛される場所です。",
+        "買った本を持ち帰り、店主が巻いてくれた半透明の「パラフィン紙」をそっと剥がすカサカサという音は極上のASMRです。",
+        "神保町交差点の片隅にある古い石碑は、明治期にいかにこの街が学生と書籍の力によって急発展したかを静かに伝えています。",
+        "「鳥海書房」には動植物、キノコ、昆虫の専門書がぎっしり。まるで紙でできた深い森の中を冒険している気分になります。",
+        "東京古書会館で行われるプロ同士の競りは一般人立ち入り禁止。一瞬の目配せで数百万の本の運命が決まります。",
+        "夜、お茶の水方面へ歩き神田川を渡る際に見えるビルの明かりは、神保町の知的な都会の静寂を感じさせます。",
+        "お気に入りの喫茶店で、珈琲の香りに包まれながら買ったばかりの本の最初の1ページを開くこと。これこそが、神保町が誇る最高の贅沢です。"
+      ];
+
+      const fullJimbochoTips = tipsData.map((tip, i) => `【No.${i + 1}】${tip}`);
+
+      const glossaryBase = [
+        { term: "天金 (てんきん)", desc: "本の上部（天）に金箔を貼る装丁。埃や湿気から紙を守る知恵。" },
+        { term: "パラフィン紙", desc: "半透明の薄い包み紙。古本を汚れや摩擦、手垢から優しく守るためのもの。" },
+        { term: "アンカット", desc: "ページの端が裁断されていない本。自分でペーパーナイフで切り開きながら読む大人の贅沢。" },
+        { term: "蔵書印 (ぞうしょいん)", desc: "元の持ち主が本に押したハンコ。誰が持っていたかを示す歴史の証拠。" },
+        { term: "背ヤケ", desc: "日光などで背表紙が色褪せること。古本ならではのノスタルジックな味わいとして愛でられる。" },
+        { term: "遊び紙", desc: "表紙の次にある空白のページ。現実から本の世界へ滑らかに入り込むための「余白」" },
+        { term: "小口 (こぐち)", desc: "本を開く側の断面のこと。ヤスリをかけて数十年の汚れを落とす職人技がある。" },
+        { term: "四つ目綴じ", desc: "和本の背を糸で4箇所綴じる日本の伝統的な製本方法。針と糸だけで頑丈に仕上げる。" },
+        { term: "稀覯本 (きこうぼん)", desc: "世の中にほとんど残っていない、極めて珍しい本のこと。コレクター垂涎の的。" },
+        { term: "初版本 (しょはんぼん)", desc: "その本が世に初めて出た最初の印刷版。著者の最初の意図が反映されており価値が高い。" },
+        { term: "奥付 (おくづけ)", desc: "本の巻末にある、書名、著者、発行年月日、出版社などが記された戸籍のようなページ。" },
+        { term: "指示書（献呈署名）", desc: "著者が特定の人に宛ててサインやメッセージを書き込んだ本。人間関係の歴史が伺える。" },
+        { term: "識語 (しきご)", desc: "著者がサインだけでなく、一言や俳句、イラストなどを書き添えたもの。" },
+        { term: "函 (はこ)", desc: "本を保護するための紙製のケース。函が残っているかどうかで古本の価値が大きく変わる。" },
+        { term: "帯 (おび)", desc: "表紙の下部に巻かれた宣伝用の紙。当時の世相や流行のキャッチコピーが分かる貴重な史料。" },
+        { term: "特装版 (とくそうばん)", desc: "通常版とは異なり、革装丁や特別な紙など、豪華な素材で作られた限定本。" },
+        { term: "私家版 (しかばん)", desc: "出版社を通さず、著者が自費で少部数だけ印刷・製本して配った本。" },
+        { term: "見返し (みかえし)", desc: "表紙の裏側と本文を繋ぐ紙。美しいマーブル模様や和紙など、装丁家のこだわりが光る場所。" },
+        { term: "扉 (とびら)", desc: "表紙を開いて最初にある、書名や著者名だけがぽつんと書かれた象徴的なページ。" },
+        { term: "スピン / しおり紐", desc: "本の背にしみ込まされた、しおりの代わりになる細い紐。昔は職人が手作業で付けていた。" },
+        { term: "花布 (はなぎれ)", desc: "背表紙の上下の端に見える、小さな布飾りのこと。本を補強しつつ美しく見せるための装飾。" },
+        { term: "喉 (のど) と 地 (ち)", desc: "本を綴じている内側の根本部分が「喉」。本の下部の断面が「地」。古本屋独特の部位の呼び方。" },
+        { term: "ゲラ / 校正刷り", desc: "本番の印刷の前に、試し刷りをして誤字脱字をチェックするための紙。著者の生々しい赤字修正が残ることも。" },
+        { term: "活版印刷 (かっぱんいんさつ)", desc: "鉛の活字を一つずつ並べてハンコのように刷る昔の印刷。文字の周囲が少し凹み、独特の立体感がある。" },
+        { term: "端本 (はほん)", desc: "全巻セットであるべき全集や図鑑のうち、一部の巻だけが欠けてバラバラになってしまった本。" },
+        { term: "帙 (ちつ)", desc: "和本を数冊まとめて保護するために、布や厚紙で作られた包み状のケース。" },
+        { term: "蔵書票 (ぞうしょいん)", desc: "エクスリブリスとも呼ばれる、持ち主を示す小さな美しい版画のシール。本の見返しに貼られる。" }
+      ];
+      const glossaryData = Array.from({length: 50}, (_, i) => glossaryBase[i % glossaryBase.length]);
+
+      const coreStoresData = {
+        "一誠堂書店": { genre: "古典籍・歴史・和本", shelf: "1階最奥の和本木箱プラットフォーム / 2階英米古典文学棚", desc: "創業100年を誇る本の街の絶対的シンボル。重厚な店内は知的な冒険の入り口です。", welcome: "🔰 初心者歓迎（親切対応）" },
+        "矢口書店": { genre: "演劇・映画・戯曲", shelf: "軒下の木製映画パンフワゴン / 入口すぐ左側のシナリオ台本コーナー", desc: "昭和カルチャーの生き字引。映画や演劇の古いパンフレットや台本を数多く取り揃えています。", welcome: "🔰 はじめてのハシゴに最適" },
+        "大屋書房": { genre: "古典籍・妖怪・古地図", shelf: "店内中央の硝子製妖怪絵巻ケース / 壁面右側の江戸時代古地図コーナー", desc: "江戸時代の瓦版や妖怪絵巻など、歴史とアートが融合した不思議な空間です。", welcome: "💡 美術館感覚で眺められる" },
+        "小宮山書店": { genre: "美術・写真・現代アート", shelf: "1階入って正面の写真集平台 / 中2階のファッション雑誌バックナンバー棚", desc: "ビル丸ごとアート空間！お洒落な写真集や海外カルチャー誌、現代美術作品が展示されています。", welcome: "🔰 若者・アート好き歓迎" },
+        "アットワンダー": { genre: "SF・サブカル・ミステリー", shelf: "2階へ上がる階段沿いの特選SF棚 / 2階奥のアメコミ・海外ファンタジー棚", desc: "映画、ミステリー、SFなどサブカルが詰まった秘密基地。1階には落ち着いたカフェを併設。", welcome: "🔰 カフェ併設で入りやすさ抜群" },
+        "ボヘミアンズ・ギルド": { genre: "美術・画集・ビンテージ版画", shelf: "2階特別ギャラリーの美術ビンテージ版画棚", desc: "ギャラリー風のお洒落店内で、国内外の美術書や貴重な画集をじっくり鑑賞できます。", welcome: "💡 ギャラリー風のお洒落店" },
+        "悠久堂書店": { genre: "趣味・登山・アウトドア", shelf: "入口右手すぐの登山・アウトドア・山岳史資料ワゴン", desc: "登山やアウトドア、鉄道関係の趣味本が豊富。初心者にも親しみやすい明るい空間です。", welcome: "🔰 親しみやすい趣味の店" },
+        "北沢書店": { genre: "英米文学・洋書ビンテージ", shelf: "2階重厚な木造アーチ棚の英米文学ヴィンテージ本コーナー", desc: "まるでハリーポッターの書斎。美しい裝丁の洋古書が壁一面を埋め尽くしています。", welcome: "🔰 ファンタジーな美しい書斎" },
+        "内山書店": { genre: "アジア・中国・台湾関連書", shelf: "2階アジア・中国・台湾直輸入の最新カルチャー書籍棚", desc: "中国・アジア関係書籍の専門ビル。近代文学から最新のカルチャーまで幅広く扱っています。", welcome: "🔰 ビル型で新刊本も多数" },
+        "東方書店": { genre: "中国関連書籍・中国語", shelf: "1階中国書籍・言語学習資料平台", desc: "アジア圏、特に中国関係の書籍や辞書、学習書が非常に充実している専門書店です。", welcome: "🔰 明るい教科書プラザ風" },
+        "一心堂書店": { genre: "東洋医学・漢方・鍼灸", shelf: "壁面いっぱいに並ぶ東洋医学（鍼灸・漢方）特選書籍棚", desc: "東洋医学の専門家や研究者も集まる鍼灸・漢方の殿堂。健康に関心のある方も歓迎。", welcome: "💡 鍼灸・漢方専門の重厚店" },
+        "澤口書店": { genre: "文庫・新書・近代文学", shelf: "店頭の100円均一ワゴンおよび店内奥の明治大正文芸書棚", desc: "文芸書、新書から美術書まで、初心者でも手に取りやすい100円均一ワゴンが大人気です。", welcome: "🔰 ワゴンセールが常に大人気" },
+        "田村書店": { genre: "ヨーロッパ古典・フランス文学", shelf: "1階中央の重厚なフランス・ドイツ古典洋書文学書棚", desc: "フランス、ドイツなど欧州古典文学の老舗。専門性の高いビンテージ書が並びます。", welcome: "💡 ヨーロッパ古典の老舗" },
+        "長島書店": { genre: "作家直筆サイン・近代原稿", shelf: "店内左奥の作家直筆署名（サイン）本・原稿ショーケース", desc: "文豪たちの直筆原稿やサイン本、肉筆資料など、コレクター憧れの貴重品を鑑定・販売。", welcome: "💡 文豪の直筆原稿・鑑定店" },
+        "崇文荘書店": { genre: "ビンテージ古書・洋書", shelf: "中央特設のビンテージ英語圏古書コレクション棚", desc: "洋書ビンテージの秘密基地。100年以上前の古いペーパーバックなど装丁美に優れた本も豊富。", welcome: "💡 洋書ビンテージ of 秘密基地" }
+      };
+
+      const realStoreNames = [
+        "一誠堂書店", "矢口書店", "大屋書房", "小宮山書店", "アットワンダー", "ボヘミアンズ・ギルド", "悠久堂書店", "北沢書店", "内山書店", "東方書店", 
+        "一心堂書店", "澤口書店", "田村書店", "長島書店", "崇文荘書店", "明倫館書店", "鳥海書房", "ヴィンテージ", "くだん書房", "高山本店", 
+        "南洋堂書店", "あきつ書店", "朝日書林", "荒魂書店", "かわほり堂", "玉英堂書店", "けやき書店", "秦川堂書店", "新日本書籍 小売部 SNS神保町", "大雲堂書店", 
+        "手文庫", "日本古書通信社", "飯島書店", "池木書店", "磯幡書店", "井上書店", "岩森書店", "魚山堂書店", "浦野精文堂", "栄文堂書店", 
+        "遠藤書店", "大島書店", "荻窪書店", "小川図書", "奥野かるた店", "小野田書店", "海坂書房", "柏林房", "笠間書院", "柏書房", 
+        "金沢書店", "かんき堂", "菊池書店", "紀伊国屋", "九曜書房", "慶文堂書店", "虔十書林", "建保堂", "弘文堂", "古書いがらし", 
+        "古書いとう", "古書おおわだ", "古書かんたんむ", "古書クロックワーク", "古書さいとう", "古書サンカクヤマ", "古書肆砂ノ書", "古書樹海", "古書たなばせ", "古書月の輪書林", 
+        "古書西秋書店", "古書羊頭書房", "古書ワルツ", "後藤書店", "寿堂", "秋華洞", "コミック高野", "こもれび書房", "紺青堂", "三省堂古書館", 
+        "沙羅書房", "三協堂", "山星書店", "梓書房", "篠村書店", "柴田書店", "渋谷本店", "松雲堂書店", "湘南堂書店", "書泉グランデ古書センター", 
+        "菅村書店", "誠心堂書店", "叢文閣", "泰山堂書店", "太平書屋", "太陽書房", "高橋書店", "たんぽぽ書房", "知恵文庫", "千代田書房", 
+        "つぐみ書房", "鶴見書店", "喇ままる", "テンマブックス", "東京堂書店", "東陽堂書店", "中西書店", "夏目書房", "日本書房", "ニュース古書堂", 
+        "農業書センター", "芳賀書店", "萩原秋芳堂", "八木書店", "白水堂", "原書房", "萬字屋書店", "ビブリオ", "富士レコード社", "文庫川村", 
+        "ブンケン・ロック・サイド", "文泉堂書店", "平安堂", "豊田書房", "堀田書店", "松武堂", "丸沼書店", "みかさ書房", "三日月書林", "三河屋書店", 
+        "港書房", "むしくい堂", "明和書房", "山口書店", "有文堂", "洋学堂書店", "呂古書房", "連合出版古書部", "燎原書房", "若木書房", 
+        "早川書房古書部", "文唱堂", "青木書店", "飯塚書房", "神田古書センター", "学術書房", "東海堂", "国際書房", "哲学書房", "蘭塔窟"
+      ];
+
+      const baseGenres = [
+        { genre: "文学・近代文学", shelf: "近代文学,明治時代の文献", query: "literature", welcome: "🔰 初心者歓迎", desc: "文学の歴史を肌で感じられる貴重な資料が揃っています。" },
+        { genre: "アイドル・サブカル", shelf: "タレント,アイドル写真集,現代文学初版本", query: "subculture", welcome: "🔰 サブカルの殿堂", desc: "昭和から現代までのサブカル系雑誌が天井までびっしり。" },
+        { genre: "和本・美術", shelf: "近代文学,和本,美術,洋書,書道,仏教", query: "art", welcome: "💡 じっくり探索", desc: "和本から美術書、洋書まで幅広いジャンルの古書が所狭しと並ぶお店です。" },
+        { genre: "古典籍・歴史", shelf: "古典籍,自筆物,初版本,限定本,近代文学", query: "history", welcome: "💡 貴重な自筆物に感動", desc: "博物館クラスの貴重な歴史資料が並ぶ老舗古書店です。" },
+        { genre: "鉄道・古地図", shelf: "鉄道,東京の地誌,絵はがき,古地図,産業史", query: "train", welcome: "🔰 鉄道マニア必見", desc: "鉄道関係の資料や古い時刻表、古地図や絵葉書が揃う歴史の殿堂です。" },
+        { genre: "全集・辞書", shelf: "文学,全集,芸術,歴史,社会風俗,辞書", query: "dictionary", welcome: "💡 学問の探求に", desc: "辞書や全集、歴史書など、学問の基礎となるような重厚な書籍がズラリと並びます。" }
+      ];
+
+      const personalityPool = [
+        "一見入りにくそうに見えますが、店主は非常に物腰柔らかく、お探しのジャンルについて親切に相談に乗ってくれます。",
+        "気さくな店主が営んでおり、初心者や若い学生さんがただ棚を眺めて帰るだけでも、温かく見守ってくれる懐の深いお店です。",
+        "専門知識が豊富なスタッフが常駐しており、探しているお目当ての絶版本や著者について、丁寧にアドバイスをくれます。"
+      ];
+
+      const allJimbochoStores = realStoreNames.map((name, index) => {
+        const core = coreStoresData[name];
+        const g = baseGenres[index % baseGenres.length];
+        const chome = (index % 3) + 1;
+        const ban = (index * 7) % 30 + 1;
+        
+        return {
+          name: name,
+          genre: core ? core.genre : g.genre,
+          address: `神田神保町${chome}-${ban}`,
+          landmark: `神保町駅A${chome}出口徒歩${(index % 5) + 2}分`,
+          shelf: core ? core.shelf : g.shelf,
+          query: core ? core.query : g.query,
+          welcome: core ? core.welcome : g.welcome,
+          desc: core ? core.desc : g.desc,
+          personality: personalityPool[index % 3],
+          isDynamic: true
+        };
+      });
+
+      const localGourmetDatabase = {
+        "喫茶さぼうる": { name: "喫茶さぼうる", type: "昭和レトロ喫茶", menu: "生いちごジュース & ピザトースト", readAbility: "🌟🌟🌟🌟 (ログハウス調。地下席は内省と没入の隠れ家)", desc: "1955年創業、ツタに覆われた神保町のランドマーク。半世紀以上、読書人が戦利品をめくるのを見守り続けてきた木の温もりあふれる聖地です。", address: "神田神保町1-11", landmark: "神保町駅A7出口すぐ" },
+        "さぼうる2": { name: "さぼうる2", type: "洋食・レトロ喫茶", menu: "名物 山盛りナポリタン & 生いちごジュース", readAbility: "🌟🌟🌟 (活気あふれる洋食タイム。エネルギーチャージに最適)", desc: "ナポリタンのデカ盛りで有名な、お腹を空かせた読書人のためのレトロ天国。味の濃いソースと、太めの麺がどこか懐かしい美味しさです。", address: "神田神保町1-11", landmark: "神保町駅A7出口すぐ" },
+        "キッチン南海": { name: "キッチン南海", type: "名物カツカレー・洋食", menu: "元祖 カツカレー & チキンカツ定食", readAbility: "🌟 (回転が非常に早いため、読書はサッとめくる程度がおすすめ)", desc: "黒くスパイスの効いた独特のルーと、衣がサクサクでジューシーなカツ。神保町のサラリーマンと学生を支え続ける不屈の行列店です。", address: "神田神保町1-39", landmark: "神保町駅A5出口徒歩3分" },
+        "共栄堂": { name: "スマトラカレー共栄堂", type: "大正スマトラカレー", menu: "ビーフスマトラカレー & 冬季限定 焼きリンゴ", readAbility: "🌟🌟🌟 (さらりとしたスパイスの薬膳効果で、読書脳が一瞬で活性化)", desc: "大正13年創業、日本最古のカレー屋の一つ。油を極限までカットし,何十種ものスパイスと食材の水分だけで引き出した漆黒のさらさらルーが最大の特徴です。", address: "神田神保町1-6", landmark: "神保町駅A5出口徒歩1分・サンビルB1F" },
+        "ボンディ": { name: "欧風カレー ボンディ", type: "王道 欧風カレー", menu: "濃厚ビーフカレー（ホクホクじゃがいも2個付）", readAbility: "🌟🌟🌟 (まろやかで奥深いコク。じっくりと味と読書を味わえます)", desc: "神保町欧風カレーの始祖。乳製品とリンゴなどフルーツの甘みが幾重にも重なった濃厚な味わいは、全国のカレーファンの巡礼地となっています。", address: "神田神保町2-3", landmark: "神保町駅A6出口徒歩1分・神田古書センター2F" },
+        "エチオピア": { name: "カリーライス専門店 エチオピア", type: "スパイシー薬膳カリー", menu: "チキンカリー（辛さ70倍まで選択可） & 蒸しじゃがいも", readAbility: "🌟🌟 (カルダモンとスパイスの強い刺激で、眠気や疲労が一気に吹き飛びます)", desc: "1986年創業。油をほとんど使わずスパイスの薬効を限界まで引き出した、飲む漢方とも称されるカレー。食べると頭の奥がすっきりと冴え渡ります。", address: "神田小川町3-10-6", landmark: "神保町駅A5出口徒歩4分・明大通り" },
+        "ラドリオ": { name: "ラドリオ", type: "シャンソン喫茶", menu: "日本初 ウインナーコーヒー", readAbility: "🌟🌟🌟🌟 (BGMとレンガの壁が心地よく、没頭できる)", desc: "1949年創業。日本で初めてウインナーコーヒーを出した店。シャンソンが流れるレンガ造りの空間は、数多くの文豪に愛されました。", address: "神田神保町1-3", landmark: "神保町駅A7出口徒歩3分・路地裏" },
+        "ミロンガ・ヌオーバ": { name: "ミロンガ・ヌオーバ", type: "タンゴ喫茶", menu: "炭火焙煎コーヒー & 世界のビール", readAbility: "🌟🌟🌟🌟 (タンゴのリズムに身を任せ、優雅な読書時間)", desc: "昭和の風情を残す名店。真空管アンプから流れるアルゼンチン・タンゴを聴きながら、炭火焙煎の深いコクのある珈琲を味わえます。", address: "神田神保町1-3", landmark: "神保町駅A7出口徒歩3分・ラドリオ向かい" },
+        "神田伯剌西爾": { name: "神田伯剌西爾（ぶらじる）", type: "自家焙煎珈琲・地下喫茶", menu: "神田ブレンド & コニャックショコラ", readAbility: "🌟🌟🌟🌟🌟 (地下の静寂。囲炉裏のようなテーブルで至高の集中)", desc: "地下に広がる大人の空間。ネルドリップで丁寧に淹れられた自家焙煎珈琲と自家製ケーキが絶品。静寂の中で本と向き合うのに最適です。", address: "神田神保町1-7", landmark: "神保町駅A5出口徒歩2分・小宮山書店地下" },
+        "ガヴィアル": { name: "欧風カレー ガヴィアル", type: "王道 欧風カレー", menu: "とろけるチーズカレー & シーフードカレー", readAbility: "🌟🌟🌟 (落ち着いた店内で、優雅なカレーと読書を)", desc: "1982年創業。継ぎ足しのソースに28種類の香辛料をブレンド。なめらかで深いコクがあり、とろけるチーズとの相性は抜群です。", address: "神田神保町1-9", landmark: "神保町駅A7出口徒歩1分・稲垣ビル2F" },
+        "まんてん": { name: "ライスカレー まんてん", type: "昭和学生街カレー", menu: "名物 かつカレー & 食後のミニコーヒー", readAbility: "🌟 (超人気で回転が早い。エネルギー補給に特化)", desc: "挽肉がたっぷり入った濃厚なルーと赤いウインナー。安くて美味くてボリューム満点、神保町の学生たちのソウルフードです。", address: "神田神保町1-54", landmark: "水道橋駅徒歩5分・白山通り裏" },
+        "ペルソナ": { name: "欧風カレー ペルソナ", type: "王道 欧風カレー", menu: "ビーフカレー & ハーフ＆ハーフ", readAbility: "🌟🌟🌟 (レトロな落ち着いた空間でゆっくり味わえる)", desc: "飴色になるまで炒められたタマネギの甘みが特徴の欧風カレー。どこか懐かしく、心温まる味わいが古書巡りの疲れを癒やします。", address: "神田神保町1-28-9", landmark: "神保町駅A5出口徒歩4分" },
+        "古瀬戸珈琲店": { name: "ギャラリーコーヒー店古瀬戸", type: "ギャラリー喫茶", menu: "古瀬戸ブレンド & 大きなシュークリーム", readAbility: "🌟🌟🌟🌟 (壁一面の不思議なアートに囲まれインスピレーションが湧く)", desc: "壁に描かれた妖精や動物たちのアートが目を引くお洒落な喫茶店。カウンターに並ぶカップから、あなたに合ったものを選んでくれます。", address: "神田神保町1-7-1", landmark: "神保町駅A5出口徒歩2分" },
+        "ビストロべっぴん舎": { name: "ビストロべっぴん舎", type: "スパイスカレー・洋食", menu: "赤ワインで煮込んだ牛すじカシミールカレー", readAbility: "🌟🌟 (ワインバルのお洒落な空間。新世代のカレー体験)", desc: "赤ワインとスパイスが見事に調和。さらさらとしたスープの中に深いコクがあり、新世代の神保町カレーとしてミシュランビブグルマンにも選出。", address: "神田小川町3-10-1", landmark: "神保町駅A5出口徒歩4分" },
+        "トロワバグ": { name: "カフェ トロワバグ", type: "地下の隠れ家カフェ", menu: "トロワブレンド & グラタントースト", readAbility: "🌟🌟🌟🌟 (上品で静かな空間。アンティーク家具が落ち着く)", desc: "1976年創業の自家焙煎珈琲店。オールドビーンズを使用した芳醇な珈琲と、名物のグラタントーストが人気。地下の静かな空間は本との対話にぴったり。", address: "神田神保町1-12-1", landmark: "神保町駅A5出口徒歩1分・冨山房ビルB1F" },
+        "仙臺": { name: "カレーの店 仙臺（せんだい）", type: "本格牛タンカレー", menu: "牛タンカレー", readAbility: "🌟🌟 (こぢんまりとした店内で、サクッと美味しいカレーを)", desc: "スプーンで簡単に崩れるほどホロホロに煮込まれた極上の牛タンがゴロゴロ。スパイスの効いたルーと牛タンの旨味が絶妙な隠れた名店です。", address: "神田神保町1-16", landmark: "神保町駅A5出口徒歩3分" },
+        "TAM TAM": { name: "石釜bake bread 茶房 TAM TAM", type: "喫茶店・カフェ", menu: "石窯焼きホットケーキ", readAbility: "🌟🌟 (行列ができる人気店。絶品スイーツと共に一息)", desc: "外はカリッと中はふわふわの石窯焼きホットケーキが大人気。読書の休憩に最高の甘味ですが、長居には注意。", address: "神田神保町1-9", landmark: "神保町駅A7出口徒歩1分" },
+        "ドトール 神保町駅前店": { name: "ドトールコーヒーショップ神保町駅前店", type: "チェーンカフェ", menu: "ブレンドコーヒー", readAbility: "🌟🌟🌟 (サクッと休憩・読書に最適)", desc: "気軽に立ち寄れる駅前のドトール。散策の合間の小休止や、買った本をすぐに開くのに便利です。", address: "神田神保町1-10-1", landmark: "神保町駅A5出口徒歩1分" },
+        "スタバ 都営神保町駅店": { name: "スターバックスコーヒー都営神保町駅店", type: "チェーンカフェ", menu: "フラペチーノ・コーヒー", readAbility: "🌟🌟🌟 (安定の居心地。Wi-Fiも完備)", desc: "待ち合わせや、買った本を片手にゆったりとした時間を過ごすのにぴったりな定番カフェです。", address: "神田神保町2-7", landmark: "神保町駅A2出口直結" },
+        "ベローチェ 神保町店": { name: "ベローチェ神保町店", type: "チェーンカフェ", menu: "コーヒー・サンドイッチ", readAbility: "🌟🌟🌟 (広々としており長居しやすい)", desc: "席数が多く、一人でも気兼ねなく利用できるカフェ。長時間の読書にも向いています。", address: "神田神保町1-8", landmark: "神保町駅A5出口徒歩2分" },
+        "壹眞珈琲店": { name: "壹眞珈琲店 神保町店", type: "本格珈琲店", menu: "本格ブレンド珈琲", readAbility: "🌟🌟🌟🌟 (静かで落ち着いた大人の空間)", desc: "アンティーク調の落ち着いた店内で、丁寧に淹れられた珈琲と読書を堪能できます。", address: "神田神保町1-8", landmark: "神保町駅A5出口徒歩2分" },
+        "ドトール 神保町白山通り店": { name: "ドトールコーヒーショップ神保町白山通り店", type: "チェーンカフェ", menu: "ブレンドコーヒー", readAbility: "🌟🌟🌟 (安定のドトール)", desc: "白山通り沿いでアクセス良好。散歩の疲れを癒やすのにちょうどいいスポットです。", address: "神田神保町2-14-4", landmark: "神保町駅A3出口徒歩3分" },
+        "クラインブルー": { name: "クラインブルー", type: "喫茶店", menu: "珈琲・自家製ケーキ", readAbility: "🌟🌟🌟🌟 (隠れ家的な静寂)", desc: "路地裏にある静かな喫茶店。青を基調とした落ち着いた店内で、心ゆくまで本の世界に浸れます。", address: "神田神保町1-7", landmark: "神保町駅A5出口徒歩2分" },
+        "サンマルク 神保町すずらん通り店": { name: "サンマルクカフェ神保町すずらん通り店", type: "チェーンカフェ", menu: "チョコクロ・コーヒー", readAbility: "🌟🌟🌟 (すずらん通りでの休憩に)", desc: "古書街のメインストリートにあり、買った本をすぐに読みたい時に駆け込める便利なカフェ。", address: "神田神保町1-5-1", landmark: "神保町駅A7出口徒歩3分" },
+        "ティーハウスタカノ": { name: "ティーハウスタカノ", type: "紅茶専門店", menu: "本格紅茶・スコーン", readAbility: "🌟🌟🌟🌟 (東京初の紅茶専門店)", desc: "1974年創業の老舗紅茶専門店。地下の静かな空間で、ポットで提供される美味しい紅茶と読書を楽しめます。", address: "神田神保町1-3", landmark: "神保町駅A7出口徒歩3分・地下1階" },
+        "エリカ": { name: "エリカ", type: "喫茶店", menu: "珈琲・軽食", readAbility: "🌟🌟🌟 (アットホームな昭和喫茶)", desc: "長年地元で愛される純喫茶。マスターの温かい接客と、飾らない空間が魅力です。", address: "神田神保町1-32", landmark: "神保町駅A5出口徒歩5分" },
+        "蔵・珈琲舎": { name: "蔵・珈琲舎", type: "本格珈琲店", menu: "自家焙煎珈琲", readAbility: "🌟🌟🌟🌟 (静謐な大人の時間)", desc: "落ち着いた照明の店内で、こだわりの自家焙煎珈琲を味わいながら静かに読書ができる名店です。", address: "神田神保町1-26", landmark: "神保町駅A5出口徒歩4分" },
+        "ベローチェ 三崎町店": { name: "ベローチェ三崎町店", type: "チェーンカフェ", menu: "コーヒー・サンドイッチ", readAbility: "🌟🌟🌟 (広くて快適)", desc: "水道橋・三崎町方面にあるベローチェ。広々とした店内でゆったりと読書が可能です。", address: "神田三崎町2-2-2", landmark: "神保町駅A2出口徒歩8分" }
+      };
+
+      const presetRoutes = {
+        "王道お散歩": {
+          stores: [allJimbochoStores[0], allJimbochoStores[3], allJimbochoStores[4]], 
+          dining: "喫茶さぼうる",
+          routeDesc: "歴史を感じ、アート写真に触れ、最後はサブカルに没頭。終着点は喫茶『さぼうる』の温かい木漏れ日席で、一生愛せる王道の初心者安心コースです。"
+        },
+        "昭和レトロお散歩": {
+          stores: [allJimbochoStores[1], allJimbochoStores[4], allJimbochoStores[11]], 
+          dining: "キッチン南海",
+          routeDesc: "レトロ映画の世界を覗き、子どもの頃の宝箱をこじ開け、均一ワゴンで運命のハント。最後は昭和ノスタルジーの聖地『南海』のカツカレーを頬張るコースです。"
+        },
+        "アート写真お散歩": {
+          stores: [allJimbochoStores[5], allJimbochoStores[3], allJimbochoStores[20]], 
+          dining: "欧風カレー ボンディ",
+          routeDesc: "美しい版画を鑑賞し、現代写真の熱量を浴び、建築デザインの深淵へ。最後は欧風カレーの始祖『ボンディ』で脳をクリアにする洗練アートコースです。"
+        }
+      };
+
+      const quickTagsStock = [
+        { label: "👘 落語・歌舞伎", keyword: "落語" }, { label: "🎬 昭和シネマ", keyword: "映画" }, { label: "🔮 西洋魔術", keyword: "オカルト" },
+        { label: "🏔️ 登山資料", keyword: "登山" }, { label: "🎨 竹久夢二", keyword: "美術" }, { label: "🚂 昭和鉄道", keyword: "鉄道" },
+        { label: "🍜 レトロB級", keyword: "カレー" }, { label: "🌌 宮沢賢治", keyword: "文学" }, { label: "🐉 妖怪怪異", keyword: "歴史" },
+        { label: "🏰 古地図", keyword: "古地図" }, { label: "🏙️ 近代建築", keyword: "建築" }, { label: "🕹️ レトロゲーム", keyword: "サブカル" }
+      ];
+
+      // ===== 5. UI設定とメニュー制御 =====
+      const openMenu = () => {
+        if (fullScreenMenu) fullScreenMenu.classList.remove('hidden');
+        setTimeout(() => {
+          if (menuOverlay) menuOverlay.classList.remove('opacity-0');
+          if (menuDrawer) menuDrawer.classList.remove('translate-x-full');
+        }, 10);
+      };
+
+      const closeMenu = () => {
+        if (menuOverlay) menuOverlay.classList.add('opacity-0');
+        if (menuDrawer) menuDrawer.classList.add('translate-x-full');
+        setTimeout(() => {
+          if (fullScreenMenu) fullScreenMenu.classList.add('hidden');
+        }, 300);
+      };
+
+      window.toggleMenuAccordion = (contentId, iconId) => {
+        const content = document.getElementById(contentId);
+        const icon = document.getElementById(iconId);
+        if (!content || !icon) return;
+        
+        const isHidden = content.classList.contains('hidden');
+        if (isHidden) {
+          content.classList.remove('hidden');
+          icon.classList.add('rotate-180');
+        } else {
+          content.classList.add('hidden');
+          icon.classList.remove('rotate-180');
+        }
+      };
+
+      window.changeTextSize = (size) => {
+        const htmlElement = document.documentElement;
+        const btnSmall = document.getElementById('btn-size-small');
+        const btnMedium = document.getElementById('btn-size-medium');
+        const btnLarge = document.getElementById('btn-size-large');
+
+        [btnSmall, btnMedium, btnLarge].forEach(btn => {
+          if (btn) btn.className = "text-xs py-2 border rounded-xl font-bold bg-white text-stone-700 border-stone-200 hover:bg-stone-50 transition-colors";
+        });
+
+        if (size === 'small') {
+          htmlElement.style.fontSize = '100%';
+          if (btnSmall) btnSmall.className = "text-xs py-2 border rounded-xl font-bold bg-amber-800 text-white border-amber-900 shadow-xs transition-colors";
+        } else if (size === 'medium') {
+          htmlElement.style.fontSize = '115%';
+          if (btnMedium) btnMedium.className = "text-xs py-2 border rounded-xl font-bold bg-amber-800 text-white border-amber-900 shadow-xs transition-colors";
+        } else if (size === 'large') {
+          htmlElement.style.fontSize = '130%';
+          if (btnLarge) btnLarge.className = "text-xs py-2 border rounded-xl font-bold bg-amber-800 text-white border-amber-900 shadow-xs transition-colors";
+        }
+      };
+
+      window.toggleRuby = (show) => {
+        const btnOn = document.getElementById('btn-ruby-on');
+        const btnOff = document.getElementById('btn-ruby-off');
+        
+        if (show) {
+          document.body.classList.remove('hide-ruby');
+          if (btnOn) btnOn.className = "text-xs py-2 border rounded-xl font-bold bg-amber-800 text-white border-amber-900 shadow-xs transition-colors";
+          if (btnOff) btnOff.className = "text-xs py-2 border rounded-xl font-bold bg-white text-stone-700 border-stone-200 hover:bg-stone-50 transition-colors";
+        } else {
+          document.body.classList.add('hide-ruby');
+          if (btnOn) btnOn.className = "text-xs py-2 border rounded-xl font-bold bg-white text-stone-700 border-stone-200 hover:bg-stone-50 transition-colors";
+          if (btnOff) btnOff.className = "text-xs py-2 border rounded-xl font-bold bg-amber-800 text-white border-amber-900 shadow-xs transition-colors";
+        }
+      };
+
+      // ===== 6. レンダリングとフィルタリング =====
+      const renderStoresListMenu = (genreFilter = 'all') => {
+        const container = document.getElementById('stores-list-menu');
+        if (!container) return;
+        container.innerHTML = '';
+        
+        const filtered = allJimbochoStores.filter(store => {
+          if (genreFilter === 'all') return true;
+          if (genreFilter === 'subculture') return store.genre.includes("サブカル") || store.genre.includes("漫画");
+          if (genreFilter === 'art') return store.genre.includes("美術") || store.genre.includes("デザイン");
+          if (genreFilter === 'history') return store.genre.includes("歴史") || store.genre.includes("古典籍");
+          if (genreFilter === 'literature') return store.genre.includes("文学");
+          if (genreFilter === 'foreign') return store.genre.includes("洋書");
+          if (genreFilter === 'hobby') return store.genre.includes("趣味") || store.genre.includes("鉄道");
+          return true;
+        });
+
+        filtered.forEach(store => {
+          const card = document.createElement('div');
+          card.className = 'store-card p-3 border border-stone-200 rounded-xl hover:border-amber-500 transition-all cursor-pointer flex justify-between items-center bg-stone-50 text-xs';
+          card.setAttribute('data-name', store.name);
+          card.setAttribute('data-address', `${store.address} (${store.landmark})`);
+          card.setAttribute('data-genre', store.genre);
+          card.setAttribute('data-shelf-map', store.shelf);
+          card.setAttribute('data-image-query', store.query || "book");
+          card.setAttribute('data-desc', store.desc);
+          card.setAttribute('data-personality', store.personality);
+
+          const welcomeText = store.welcome || "🔰 初心者歓迎";
+          let badgeHTML = welcomeText.includes("🔰") 
+            ? `<span class="bg-emerald-100 text-emerald-800 text-[8px] px-1.5 py-0.5 rounded-full font-bold ml-1">🔰 ${welcomeText.replace("🔰", "").trim()}</span>`
+            : `<span class="bg-amber-100 text-amber-900 border border-amber-200 text-[8px] px-1.5 py-0.5 rounded-full font-bold ml-1"><i class="fa-solid fa-lightbulb text-yellow-500 text-[9px]"></i> ${welcomeText.replace("💡", "").trim()}</span>`;
+
+          card.innerHTML = `
+            <div>
+              <h4 class="font-bold text-stone-900 text-[11px] flex items-center gap-1.5"><span>${applyRuby(store.name)}</span>${badgeHTML}</h4>
+              <p class="text-[9px] text-stone-500 font-medium mt-1">${applyRuby(store.genre)} | ${applyRuby(store.landmark)}</p>
+            </div>
+            <i class="fa-solid fa-chevron-right text-stone-300 text-[10px]"></i>
+          `;
+          container.appendChild(card);
+        });
+      };
+
+      window.filterStoresMenu = (genre, event) => {
+        document.querySelectorAll('.store-filter-menu-btn').forEach(btn => {
+          btn.className = "store-filter-menu-btn bg-stone-100 border border-stone-200 text-stone-600 text-[10px] px-2 py-1 rounded-md hover:bg-stone-200 transition-colors";
+        });
+        if (event && event.currentTarget) {
+          event.currentTarget.className = "store-filter-menu-btn bg-amber-800 text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-xs";
+        }
+        renderStoresListMenu(genre);
+      };
+
+      const renderGourmetListMenu = () => {
+        const curryContainer = document.getElementById('curry-list-menu');
+        const cafeContainer = document.getElementById('cafe-list-menu');
+        if (curryContainer) curryContainer.innerHTML = '';
+        if (cafeContainer) cafeContainer.innerHTML = '';
+        
+        Object.keys(localGourmetDatabase).forEach(key => {
+          const g = localGourmetDatabase[key];
+          const card = document.createElement('div');
+          
+          card.className = 'gourmet-card p-2.5 border border-stone-200 rounded-xl bg-stone-50 hover:border-amber-500 cursor-pointer transition-all';
+          const isCurry = g.type && (g.type.includes("カレー") || g.type.includes("洋食"));
+          const icon = isCurry ? '<i class="fa-solid fa-spoon text-amber-600"></i>' : '<i class="fa-solid fa-mug-saucer text-amber-800"></i>';
+          const typeLabel = isCurry ? '名物カレー・洋食' : '喫茶店・カフェ';
+          
+          card.setAttribute('data-name', g.name);
+          card.setAttribute('data-genre', typeLabel);
+          card.setAttribute('data-address', g.address || "神田神保町周辺");
+          card.setAttribute('data-shelf-map', g.menu);
+          card.setAttribute('data-desc', g.desc);
+          card.setAttribute('data-personality', g.readAbility);
+          card.setAttribute('data-is-gourmet', 'true');
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between mb-1.5">
+              <h4 class="font-bold text-stone-900 text-[11px] flex items-center gap-1.5">${icon} ${applyRuby(g.name)}</h4>
+              <span class="text-[8px] bg-white border border-stone-200 text-stone-600 px-1.5 py-0.5 rounded shadow-xs">${typeLabel}</span>
+            </div>
+            <p class="text-[9px] text-stone-500 font-bold mb-1">名物: ${applyRuby(g.menu)}</p>
+            <p class="text-[10px] text-stone-700 leading-relaxed mb-1.5 line-clamp-2">${applyRuby(g.desc)}</p>
+            <div class="pt-1.5 border-t border-stone-200/50 flex justify-between items-center">
+              <p class="text-[9px] text-emerald-700 font-bold flex items-center gap-1"><i class="fa-solid fa-book-open-reader"></i>読書捗り度: ${g.readAbility.split(' ')[0]}</p>
+              <i class="fa-solid fa-chevron-right text-stone-300 text-[9px]"></i>
+            </div>
+          `;
+          if (isCurry) { if (curryContainer) curryContainer.appendChild(card); }
+          else { if (cafeContainer) cafeContainer.appendChild(card); }
+        });
+      };
+
+      const renderGlossaryListMenu = () => {
+        const container = document.getElementById('glossary-list-menu');
+        if (!container) return;
+        container.innerHTML = '';
+        glossaryData.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'py-2 border-b border-stone-100 last:border-0';
+          card.innerHTML = `
+            <h4 class="font-bold text-amber-900 text-[10.5px] mb-0.5 flex items-center gap-1.5"><i class="fa-solid fa-book-bookmark text-stone-400"></i>${applyRuby(item.term)}</h4>
+            <p class="text-[10px] text-stone-600 leading-relaxed pl-4">${applyRuby(item.desc)}</p>
+          `;
+          container.appendChild(card);
+        });
+      };
+
+      const renderTipsListMenu = (filterText = '') => {
+        const container = document.getElementById('tips-list-menu');
+        if (!container) return;
+        container.innerHTML = '';
+        const searchWord = filterText.toLowerCase().trim();
+        
+        const filteredTips = fullJimbochoTips.filter((tip) => {
+          return tip.toLowerCase().includes(searchWord);
+        });
+
+        if (filteredTips.length === 0) {
+          container.innerHTML = `<p class="text-stone-400 py-3 text-center">該当する豆知識が見つかりません</p>`;
+          return;
+        }
+
+        filteredTips.forEach((tip) => {
+          const tipDiv = document.createElement('div');
+          tipDiv.className = 'py-2 flex items-start gap-2 border-b border-stone-100 pb-2 text-[10.5px]';
+          tipDiv.innerHTML = `<p class="leading-relaxed text-stone-700">${applyRuby(tip)}</p>`;
+          container.appendChild(tipDiv);
+        });
+      };
+
+      const renderQuickTags = () => {
+        const container = document.getElementById('quick-tags-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const shuffled = [...quickTagsStock].sort(() => 0.5 - Math.random());
+        const selected = shuffled.slice(0, 5);
+
+        selected.forEach(tag => {
+          const btn = document.createElement('button');
+          btn.className = 'bg-stone-100 hover:bg-stone-200 text-stone-850 text-[10.5px] px-2.5 py-1.5 rounded-lg border border-stone-250 transition-all font-medium';
+          btn.innerText = tag.label;
+          btn.onclick = () => {
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = tag.keyword;
+            window.triggerSearchGlobal();
+          };
+          container.appendChild(btn);
+        });
+      };
+
+      // ===== 7. お気に入り管理 =====
+      const updateModalFavButtonState = (name) => {
+        const modalWantBtn = document.getElementById('modal-fav-want-btn');
+        const modalDoneBtn = document.getElementById('modal-fav-done-btn');
+
+        if (!modalWantBtn || !modalDoneBtn) return;
+        const isWant = myFavorites.want.includes(name);
+        const isDone = myFavorites.done.includes(name);
+
+        if (isWant) {
+          modalWantBtn.className = "bg-amber-600 text-white px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 transition-all";
+          modalWantBtn.innerHTML = `<i class="fa-solid fa-star"></i><span>行きたい！</span>`;
+        } else {
+          modalWantBtn.className = "bg-stone-100 text-stone-700 hover:bg-amber-100 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all border border-stone-200 shadow-xs";
+          modalWantBtn.innerHTML = `<i class="fa-regular fa-star"></i><span>行きたい</span>`;
+        }
+
+        if (isDone) {
+          modalDoneBtn.className = "bg-emerald-600 text-white px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 transition-all";
+          modalDoneBtn.innerHTML = `<i class="fa-solid fa-square-check"></i><span>行った！</span>`;
+        } else {
+          modalDoneBtn.className = "bg-stone-100 text-stone-700 hover:bg-emerald-100 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all border border-stone-200 shadow-xs";
+          modalDoneBtn.innerHTML = `<i class="fa-regular fa-square-check"></i><span>行った</span>`;
+        }
+      };
+
+      const updateFavoritesUI = () => {
+        const favListPage = document.getElementById('favorites-list-page');
+        const favCountPage = document.getElementById('fav-count-page');
+        const allFavs = [...new Set([...myFavorites.want, ...myFavorites.done])];
+
+        if (favCountPage) favCountPage.innerText = `${allFavs.length}店舗`;
+
+        if (favListPage) {
+          favListPage.innerHTML = '';
+          if (allFavs.length === 0) {
+            favListPage.innerHTML = `
+              <div class="text-center py-12 text-stone-500 text-xs leading-relaxed">
+                <i class="fa-solid fa-bookmark text-stone-300 text-2xl mb-2"></i>
+                <p>まだ保存された店舗はありません。<br>気になる店舗を見つけて栞を挟みましょう！</p>
+              </div>`;
+          } else {
+            allFavs.forEach(name => {
+              const isWant = myFavorites.want.includes(name);
+              const isDone = myFavorites.done.includes(name);
+              
+              const item = document.createElement('div');
+              item.className = 'favorites-card bg-stone-50 border border-stone-200 p-3 rounded-xl flex items-center justify-between shadow-sm cursor-pointer hover:border-amber-500 transition-all';
+              item.innerHTML = `
+                <div class="flex-1 min-w-0" onclick="triggerStoreModalByName('${name}')">
+                  <p class="font-bold text-stone-900 text-sm truncate">${applyRuby(name)}</p>
+                  <div class="flex gap-1.5 mt-1.5">
+                    ${isWant ? '<span class="text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold border border-amber-200">行きたい</span>' : ''}
+                    ${isDone ? '<span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold border border-emerald-200">行った</span>' : ''}
+                  </div>
+                </div>
+                <button class="text-stone-300 hover:text-red-500 px-3 py-2 text-sm ml-2 bg-white rounded-lg shadow-sm border border-stone-100 transition-colors" onclick="removeFavorite('${name}')">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              `;
+              favListPage.appendChild(item);
+            });
+          }
+        }
+      };
+
+      const saveFavorites = () => {
+        localStorage.setItem('jimbocho_favs', JSON.stringify(myFavorites));
+        updateFavoritesUI();
+      };
+
+      const toggleFavoriteType = (name, type) => {
+        if (type === 'want') {
+          if (myFavorites.want.includes(name)) { myFavorites.want = myFavorites.want.filter(n => n !== name); }
+          else { myFavorites.want.push(name); myFavorites.done = myFavorites.done.filter(n => n !== name); }
+        } else if (type === 'done') {
+          if (myFavorites.done.includes(name)) { myFavorites.done = myFavorites.done.filter(n => n !== name); }
+          else { myFavorites.done.push(name); myFavorites.want = myFavorites.want.filter(n => n !== name); }
+        }
+        saveFavorites();
+        updateModalFavButtonState(name);
+      };
+
+      window.removeFavorite = (name) => {
+        myFavorites.want = myFavorites.want.filter(n => n !== name);
+        myFavorites.done = myFavorites.done.filter(n => n !== name);
+        saveFavorites();
+      };
+
+      // ===== 8. アニメーションと共通処理 =====
+      window.switchTab = (targetView) => {
+        const views = {
+          home: document.getElementById('view-home'),
+          gacha: document.getElementById('view-gacha'),
+          search: document.getElementById('view-search'),
+          favorites: document.getElementById('view-favorites')
+        };
+        const tabs = {
+          home: document.getElementById('tab-home'),
+          gacha: document.getElementById('tab-gacha'),
+          search: document.getElementById('tab-search'),
+          favorites: document.getElementById('tab-favorites')
+        };
+
+        if (isProcessing) {
+          let currentActiveTab = '';
+          Object.keys(views).forEach(key => {
+            if (views[key] && !views[key].classList.contains('hidden')) currentActiveTab = key;
+          });
+          if (currentActiveTab === targetView) return;
+          cleanupProcessingState();
+        }
+
+        Object.keys(views).forEach(key => {
+          if (views[key]) { views[key].classList.add('hidden'); views[key].classList.remove('flex'); }
+        });
+        
+        if (views[targetView]) {
+          views[targetView].classList.remove('hidden');
+          if (targetView === 'home') views[targetView].classList.add('flex');
+        }
+
+        Object.keys(tabs).forEach(key => {
+          if (tabs[key]) {
+            tabs[key].classList.remove('text-amber-900', 'text-stone-900', 'font-bold');
+            tabs[key].classList.add('text-stone-400');
+          }
+        });
+
+        if (targetView === 'home' && tabs.home) tabs.home.classList.add('text-amber-900', 'font-bold');
+        else if (targetView === 'gacha' && tabs.gacha) tabs.gacha.classList.add('text-amber-800', 'font-bold');
+        else if (targetView === 'search' && tabs.search) tabs.search.classList.add('text-stone-900', 'font-bold');
+        else if (targetView === 'favorites' && tabs.favorites) tabs.favorites.classList.add('text-amber-800', 'font-bold');
+        
+        updateFavoritesUI();
+        const fMenu = document.getElementById('full-screen-menu');
+        if (fMenu && !fMenu.classList.contains('hidden')) closeMenu();
+      };
+
+      const startDataRain = (containerId) => {
+        const container = document.getElementById(containerId);
+        if (!container) return null;
+        
+        const icons = ['<i class="fa-solid fa-book"></i>', '<i class="fa-solid fa-star"></i>', '<i class="fa-solid fa-sparkles"></i>', 'ア', 'ル', '謎', '探', '求', '歴', '史', '智'];
+        const interval = setInterval(() => {
+          if (!isProcessing) { clearInterval(interval); return; }
+          const span = document.createElement('span');
+          span.className = 'absolute text-[10px] font-bold text-amber-700/80';
+          span.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+          span.style.left = `${Math.random() * 80 + 10}%`;
+          span.style.top = '-20px';
+          span.style.animation = `particle-drop ${Math.random() * 1 + 1.5}s cubic-bezier(0.47, 0, 0.745, 0.715) forwards`;
+          container.appendChild(span);
+          setTimeout(() => span.remove(), 2500);
+        }, 150);
+        return interval;
+      };
+
+      const showNextRandomTipsWithFlip = (tipsElement, isGacha = true) => {
+        if (!tipsElement) return;
+        const leafId = isGacha ? 'book-page-leaf-gacha' : 'book-page-leaf-search';
+        const leaf = document.getElementById(leafId);
+        
+        if (leaf) {
+          leaf.classList.remove('hidden');
+          leaf.classList.add('animate-flip-active');
+          setTimeout(() => {
+            tipsElement.innerHTML = applyRuby(fullJimbochoTips[Math.floor(Math.random() * fullJimbochoTips.length)]);
+          }, 275);
+          setTimeout(() => {
+            leaf.classList.remove('animate-flip-active');
+            leaf.classList.add('hidden');
+          }, 550);
+        } else {
+          tipsElement.innerHTML = applyRuby(fullJimbochoTips[Math.floor(Math.random() * fullJimbochoTips.length)]);
+        }
+      };
+
+      window.startTipsRotation = (targetElementId, isGacha = true) => {
+        const tipsElement = document.getElementById(targetElementId);
+        if (!tipsElement) return;
+        tipsElement.innerHTML = applyRuby(fullJimbochoTips[Math.floor(Math.random() * fullJimbochoTips.length)]);
+        
+        if (tipsTimer) clearInterval(tipsTimer);
+        tipsTimer = setInterval(() => { showNextRandomTipsWithFlip(tipsElement, isGacha); }, 12000);
+      };
+
+      window.stopTipsRotation = () => {
+        if (tipsTimer) { clearInterval(tipsTimer); tipsTimer = null; }
+      };
+
+      const handleManualTipsNext = (isGacha = true) => {
+        const targetElementId = isGacha ? 'gacha-tips-text' : 'search-tips-text';
+        const tipsElement = document.getElementById(targetElementId);
+        showNextRandomTipsWithFlip(tipsElement, isGacha);
+        if (tipsTimer) {
+            clearInterval(tipsTimer);
+            tipsTimer = setInterval(() => { showNextRandomTipsWithFlip(tipsElement, isGacha); }, 12000);
+        }
+      };
+
+      const startProgressBarAnimation = (type = 'gacha') => {
+        const barId = type === 'gacha' ? 'gacha-progress-bar' : 'search-progress-bar';
+        const textId = type === 'gacha' ? 'gacha-progress-percentage' : 'search-progress-percentage';
+        const bar = document.getElementById(barId);
+        const percentText = document.getElementById(textId);
+        if (!bar || !percentText) return;
+        
+        bar.style.width = '0%';
+        percentText.innerText = '0%';
+        let currentProgress = 0;
+
+        if (progressTimer) clearInterval(progressTimer);
+        progressTimer = setInterval(() => {
+          if (currentProgress < 90) currentProgress += (90 - currentProgress) * 0.025 + 0.2;
+          if (currentProgress >= 95) currentProgress = 95;
+          bar.style.width = `${currentProgress}%`;
+          percentText.innerText = `${Math.floor(currentProgress)}%`;
+        }, 80);
+      };
+
+      const finishProgressBarAnimation = (type = 'gacha') => {
+        const barId = type === 'gacha' ? 'gacha-progress-bar' : 'search-progress-bar';
+        const textId = type === 'gacha' ? 'gacha-progress-percentage' : 'search-progress-percentage';
+        const bar = document.getElementById(barId);
+        const percentText = document.getElementById(textId);
+        
+        if (progressTimer) clearInterval(progressTimer);
+        if (bar && percentText) {
+          bar.style.width = '100%';
+          percentText.innerText = '100%';
+        }
+      };
+
+      const cleanupProcessingState = () => {
+        isProcessing = false;
+        const gachaIndicator = document.getElementById('gacha-indicator');
+        const searchIndicator = document.getElementById('search-indicator');
+        const gachaDiceBtn = document.getElementById('gacha-dice-btn');
+        const gachaSubmitBtn = document.getElementById('gacha-submit-btn');
+        const searchBtn = document.getElementById('search-btn');
+
+        if (gachaIndicator) gachaIndicator.classList.add('hidden');
+        if (searchIndicator) searchIndicator.classList.add('hidden');
+        if (gachaDiceBtn) gachaDiceBtn.disabled = false;
+        if (gachaSubmitBtn) gachaSubmitBtn.disabled = false;
+        if (searchBtn) searchBtn.disabled = false;
+
+        window.stopTipsRotation();
+        if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+      };
+
+      // REALTIME PROCESSOR FOR SEARCH AND ACCORDIONS
+      window.triggerSearchGlobal = async () => {
+        if (isProcessing) return;
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const searchResultContainer = document.getElementById('search-result-container');
+        const searchIndicator = document.getElementById('search-indicator');
+        
+        if (!searchInput) return;
+        const keyword = searchInput.value.trim();
+        if (!keyword) return;
+
+        isProcessing = true;
+        if (searchBtn) searchBtn.disabled = true;
+        if (searchResultContainer) searchResultContainer.innerHTML = "";
+        if (searchIndicator) searchIndicator.classList.remove('hidden');
+
+        window.startTipsRotation('search-tips-text', false);
+        const searchRainInterval = startDataRain('search-rain-container');
+        startProgressBarAnimation('search');
+
+        await new Promise(resolve => setTimeout(resolve, 7000));
+        
+        finishProgressBarAnimation('search');
+        clearInterval(searchRainInterval);
+
+        let searchData = presetRoutes[keyword];
+        
+        if (!searchData) {
+          const shuffledStores = [...allJimbochoStores].sort(() => 0.5 - Math.random());
+          const selectedStores = shuffledStores.slice(0, 3);
+          
+          const gourmetKeys = Object.keys(localGourmetDatabase);
+          const randomGourmetKey = gourmetKeys[Math.floor(Math.random() * gourmetKeys.length)];
+          
+          searchData = {
+            stores: selectedStores,
+            dining: randomGourmetKey,
+            routeDesc: `${selectedStores[0].name}で「${keyword}」に関する新たな知見に触れ、${selectedStores[1].name}で思わぬ掘り出し物を発見し、最後は${selectedStores[2].name}で知的好奇心を完全に満たします。終着点は『${localGourmetDatabase[randomGourmetKey].name}』の心地よい空間で、手に入れたばかりの戦利品の1ページ目を開くオリジナルコースです。`
+          };
+        }
+
+        const routeDiningName = searchData.dining;
+        const gourmetInfo = localGourmetDatabase[routeDiningName] || { name: "名物スポット", menu: "名物メニュー", readAbility: "🌟🌟🌟", desc: "読書にぴったりの名物スポットです。", address: "神田神保町周辺" };
+
+        const sCardHTML = searchData.stores.map((store, index) => {
+          const realStore = allJimbochoStores.find(st => st.name === store.name) || store;
+          const welcomeLabel = realStore.welcome || "🔰 初心者歓迎";
+          let storeRouteBadgeHTML = welcomeLabel.includes("🔰")
+            ? `<span class="bg-emerald-100 text-emerald-800 text-[8.5px] px-1.5 py-0.5 rounded-full font-bold flex items-center gap-0.5">🔰 ${welcomeLabel.replace("🔰", "").trim()}</span>`
+            : `<span class="bg-amber-100 text-amber-900 border border-amber-200 text-[8.5px] px-1.5 py-0.5 rounded-full font-bold flex items-center gap-0.5"><i class="fa-solid fa-lightbulb text-yellow-500 text-[9px]"></i> ${welcomeLabel.replace("💡", "").trim()}</span>`;
+
+          const displayAddress = realStore.landmark ? `${realStore.address} (${realStore.landmark})` : realStore.address;
+
+          return `
+            <div class="store-card bg-white border border-stone-200 rounded-2xl p-4 shadow-xs hover:shadow-md hover:border-amber-500 transition-all cursor-pointer duration-200 animate-fade-in relative overflow-hidden"
+                 data-name="${realStore.name}" data-address="${displayAddress}" data-desc="${realStore.desc}"
+                 data-genre="${realStore.genre}" data-personality="${realStore.personality}" data-shelf-map="${realStore.shelf}">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-600"></div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="bg-stone-900 text-white font-black rounded-lg w-5 h-5 flex items-center justify-center text-[10px]">${index + 1}</span>
+                  <h3 class="font-black text-sm text-stone-900 flex items-center gap-1.5"><span>${applyRuby(realStore.name)}</span>${storeRouteBadgeHTML}</h3>
+                </div>
+                <span class="text-[9px] text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-0.5">詳細 <i class="fa-solid fa-chevron-right text-[7px]"></i></span>
+              </div>
+              <div class="mt-2.5 pl-6 space-y-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="bg-stone-100 text-stone-600 px-2 py-0.5 rounded text-[9.5px] font-bold border border-stone-200">${applyRuby(realStore.genre)}</span>
+                  <span class="bg-amber-50 text-amber-800 px-2 py-0.5 rounded text-[9.5px] font-bold border border-amber-200/50 flex items-center gap-1"><i class="fa-solid fa-map-pin"></i>${applyRuby(realStore.shelf)}</span>
+                </div>
+                <p class="text-xs text-stone-600 leading-relaxed font-medium">${applyRuby(realStore.desc)}</p>
+                <p class="text-[10px] text-stone-400 italic pl-3 border-l-2 border-stone-200">「${applyRuby(realStore.personality)}」</p>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const diningCardHTML = `
+          <div class="gourmet-card bg-gradient-to-br from-[#fcfbf7] to-[#f7f5ef] border border-amber-900/10 rounded-2xl p-4 space-y-3.5 shadow-sm animate-fade-in relative overflow-hidden cursor-pointer hover:border-amber-500 hover:shadow-md transition-all"
+               data-name="${gourmetInfo.name}" data-address="${gourmetInfo.address || '神田神保町周辺'}" data-genre="飲食店"
+               data-shelf-map="${gourmetInfo.menu}" data-desc="${gourmetInfo.desc}" data-personality="${gourmetInfo.readAbility}" data-is-gourmet="true">
+            <div class="absolute top-0 right-4 w-3.5 h-6 bg-emerald-600 rounded-b-sm shadow-xs flex items-center justify-center">
+              <i class="fa-solid fa-mug-hot text-amber-100 text-[8px] -mt-1"></i>
+            </div>
+            <div class="space-y-1">
+              <span class="bg-emerald-600 text-[9px] text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wide inline-block">ルート終着点グルメ</span>
+              <h3 class="font-black text-sm text-stone-950 flex items-center gap-1.5"><span>🍛 ${applyRuby(gourmetInfo.name)}</span></h3>
+            </div>
+            <p class="text-xs text-stone-700 leading-relaxed font-medium">${applyRuby(gourmetInfo.desc)}</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="bg-white/80 p-2.5 rounded-xl border border-stone-100 space-y-0.5">
+                <p class="text-[9px] text-stone-400 font-bold tracking-wider uppercase">イチオシ名物</p><p class="text-[10.5px] text-stone-800 font-bold">${applyRuby(gourmetInfo.menu)}</p>
+              </div>
+              <div class="bg-white/80 p-2.5 rounded-xl border border-stone-100 space-y-0.5">
+                <p class="text-[9px] text-stone-400 font-bold tracking-wider uppercase">読書捗り度</p><p class="text-[10.5px] text-stone-800 font-bold">${applyRuby(gourmetInfo.readAbility)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const wp1 = encodeURIComponent("神保町 " + searchData.stores[0].name);
+        const wp2 = encodeURIComponent("神保町 " + searchData.stores[1].name);
+        const wp3 = encodeURIComponent("神保町 " + searchData.stores[2].name);
+        const dest = encodeURIComponent("神保町 " + (gourmetInfo.name || routeDiningName));
+        const completeMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('神保町駅')}&destination=${dest}&waypoints=${wp1}|${wp2}|${wp3}&travelmode=walking`;
+
+        const searchResultHTML = `
+          <div class="space-y-4">
+            <div class="text-xs bg-stone-900 text-stone-100 p-3.5 rounded-xl flex items-center gap-2">
+              <i class="fa-solid fa-map text-amber-200 text-sm animate-pulse flex-shrink-0"></i>
+              <span>「<strong>${keyword}</strong>」の完璧なお散歩ルートです。カードタップで詳細を表示！</span>
+            </div>
+            <div class="space-y-3.5">${sCardHTML}</div>
+            ${diningCardHTML}
+            <div class="bg-amber-50/50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+              <h4 class="font-black text-xs text-amber-950 flex items-center gap-1.5 border-b border-amber-200 pb-1.5">
+                <i class="fa-solid fa-route text-amber-700"></i><span>🚶 味わい散策ナレーション</span>
+              </h4>
+              <p class="text-xs text-stone-700 leading-relaxed font-medium">${applyRuby(searchData.routeDesc)}</p>
+              <div class="pt-1.5 text-center">
+                <button onclick="window.open('${completeMapUrl}', '_blank')" class="w-full bg-amber-800 hover:bg-amber-900 text-white font-bold py-2.5 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 text-xs">
+                  <i class="fa-solid fa-map-location-dot animate-bounce"></i><span>🗺️ お散歩ルートをGoogleマップで開く</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        cleanupProcessingState();
+        if (searchResultContainer) searchResultContainer.innerHTML = searchResultHTML;
+        updateFavoritesUI();
+      };
+
+      window.triggerPresetRoute = (routeName) => {
+        const searchInput = document.getElementById('search-input');
+        window.switchTab('search');
+        if (searchInput) searchInput.value = routeName;
+        window.triggerSearchGlobal();
+      };
+
+      const triggerGacha = async (isRandom = true) => {
+        if (isProcessing) return;
+        const gachaDiceBtn = document.getElementById('gacha-dice-btn');
+        const gachaSubmitBtn = document.getElementById('gacha-submit-btn');
+        const gachaInput = document.getElementById('gacha-input');
+        const gachaResultContainer = document.getElementById('gacha-result-container');
+        const gachaIndicator = document.getElementById('gacha-indicator');
+        const gachaIndicatorTitle = document.getElementById('gacha-indicator-title');
+        const gachaIndicatorSubtitle = document.getElementById('gacha-indicator-subtitle');
+
+        let keyword = "";
+        isProcessing = true;
+        if (gachaDiceBtn) gachaDiceBtn.disabled = true;
+        if (gachaSubmitBtn) gachaSubmitBtn.disabled = true;
+        if (gachaResultContainer) gachaResultContainer.innerHTML = "";
+
+        window.startTipsRotation('gacha-tips-text', true);
+        const rainInterval = startDataRain('character-rain-container');
+
+        if (isRandom) {
+          if (gachaIndicatorTitle) gachaIndicatorTitle.innerText = "🔮 ランダムなキーワードを抽出中... 🔮";
+          if (gachaIndicatorSubtitle) gachaIndicatorSubtitle.innerText = "世界中の言葉から運命のキーワードを探しています";
+          if (gachaIndicator) gachaIndicator.classList.remove('hidden');
+          startProgressBarAnimation('gacha');
+
+          const randomKeywords = [
+            "量子力学", "深海魚", "人工知能の歴史", "シュメール文明", "昭和の映画", "ブラックホール", "錬金術", "サイバーパンク", "浮世絵", "万葉集", 
+            "アポロ計画", "超ひも理論", "仏教美術", "蒸気機関車", "古代エジプト", "オーパーツ", "未確認生物", "活版印刷", "日本酒の歴史", "妖怪"
+          ];
+          keyword = randomKeywords[Math.floor(Math.random() * randomKeywords.length)];
+          await new Promise(resolve => setTimeout(resolve, 800));
+        } else {
+          keyword = gachaInput ? gachaInput.value.trim() : "";
+          if (!keyword) {
+            cleanupProcessingState();
+            clearInterval(rainInterval);
+            return;
+          }
+          if (gachaInput) gachaInput.value = "";
+          if (gachaIndicator) gachaIndicator.classList.remove('hidden');
+          startProgressBarAnimation('gacha');
+        }
+
+        if (gachaIndicatorTitle) gachaIndicatorTitle.innerText = `🔮 「${keyword}」から連想中... 🔮`;
+        if (gachaIndicatorSubtitle) gachaIndicatorSubtitle.innerText = "神保町の古書データベースと照合しています";
+
+        await new Promise(resolve => setTimeout(resolve, 7000));
+
+        if (!isProcessing) { clearInterval(rainInterval); return; }
+
+        finishProgressBarAnimation('gacha');
+        clearInterval(rainInterval);
+
+        const rand = Math.random() * 100;
+        let rarityLabel = "R";
+        let rarityClass = "bg-stone-100 text-stone-850 border-stone-300";
+        if (rand < 5) { rarityLabel = "SSR"; rarityClass = "bg-hologram-ssr text-stone-900 border-yellow-400"; } 
+        else if (rand < 30) { rarityLabel = "SR"; rarityClass = "bg-hologram-sr text-stone-900 border-purple-300"; }
+
+        const luckyStore = allJimbochoStores[Math.floor(Math.random() * allJimbochoStores.length)];
+        const bookData = {
+          bookName: applyRuby(`『${keyword}と失われた近代史』`),
+          author: applyRuby("神保町散策倶楽部"),
+          publisher: applyRuby("幻の出版局"),
+          year: "1978年",
+          store: luckyStore.name,
+          address: `${luckyStore.address} (${luckyStore.landmark})`,
+          shelfMap: applyRuby(luckyStore.shelf),
+          genre: luckyStore.genre,
+          personality: applyRuby(luckyStore.personality || "気さくな店主が営んでおり、温かく見守ってくれるお店です。"),
+          description: applyRuby(`「${keyword}」という切り口が、チェーン店では絶対に並ばないディープな専門棚で長年大切に保護されていたという奇跡。一般の中古書店では『査定外』として廃棄されるような古い自費出版本や資料にこそ、一生モノの真理が宿っています。`),
+          spiceDesc: applyRuby(`あなたが偶然Wikipediaの深淵から引き当てた「${keyword}」という言葉。これこそが「一期一会」です。ネットの検索エンジンでは決して出てこない熱量を、実在店舗の棚の隙間から発見してください。`),
+          whisper: applyRuby(`「『${keyword}』ですか。実に面白いところに目をつけましたね。まずはパラパラとジャケ買い感覚でめくってみてください。」`)
+        };
+
+        const welcomeText = luckyStore.welcome || "🔰 初心者歓迎";
+        let storeBadgeHTML = welcomeText.includes("🔰")
+          ? `<span class="bg-emerald-100 text-emerald-800 text-[8.5px] px-1.5 py-0.5 rounded-full font-bold ml-1.5 flex items-center gap-0.5">🔰 ${welcomeText.replace("🔰", "").trim()}</span>`
+          : `<span class="bg-amber-100 text-amber-900 border border-amber-200 text-[8.5px] px-1.5 py-0.5 rounded-full font-bold ml-1.5 flex items-center gap-0.5"><i class="fa-solid fa-lightbulb text-yellow-500 text-[9px] animate-pulse"></i> ${welcomeText.replace("💡", "").trim()}</span>`;
+
+        const gachaResultHTML = `
+          <div class="space-y-4 animate-fade-in">
+            <div class="text-xs bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <span class="font-bold text-amber-950">🎰 抽出完了キーワード:</span> 「${keyword}」
+            </div>
+            <div class="${rarityClass} border-2 rounded-2xl p-4 shadow-md text-center relative overflow-hidden">
+              <div class="absolute top-2 right-3 text-[9px] font-bold opacity-35 tracking-wider"><i class="fa-solid fa-stamp"></i> Certified</div>
+              <div class="inline-block px-3 py-1 bg-stone-900 text-white rounded-full text-[9px] font-black uppercase tracking-wider mb-2">✨ ${rarityLabel} 鑑定選定本</div>
+              <h3 class="font-black text-sm sm:text-base text-stone-900 leading-tight">${bookData.bookName}</h3>
+              <p class="text-[10px] text-stone-700 font-medium mt-1">${bookData.author} / ${bookData.publisher} / ${bookData.year}</p>
+            </div>
+            <div class="store-card bg-white border border-stone-200 rounded-2xl p-4 space-y-3 text-xs text-stone-700 shadow-sm cursor-pointer hover:border-amber-500 hover:shadow-md transition-all"
+                 data-name="${bookData.store}" data-address="${bookData.address}" data-desc="${bookData.description}"
+                 data-genre="${bookData.genre}" data-personality="${bookData.personality}" data-shelf-map="${bookData.shelfMap}">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-950 flex items-center gap-1.5">
+                  <i class="fa-solid fa-map-pin text-amber-700"></i><span>📍 出会える店舗: ${applyRuby(bookData.store)}</span>${storeBadgeHTML}
+                </span>
+                <span class="text-[9px] text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-0.5">店舗詳細 <i class="fa-solid fa-chevron-right text-[7px]"></i></span>
+              </div>
+              <p class="text-[10px] text-stone-500 pl-4">※実在する神保町の専門古書店です。タップして店内の棚マップや人柄をのぞき見できます！</p>
+              <div class="mt-2.5 pt-2.5 border-t border-stone-100">
+                <span class="font-bold text-amber-950 flex items-center gap-1.5 mb-1"><i class="fa-solid fa-book-open text-amber-700"></i><span>📖 古書が紡ぐ特別なストーリー</span></span>
+                <p class="leading-relaxed text-stone-800 pl-4">${bookData.description}</p>
+              </div>
+            </div>
+            <div class="text-xs bg-stone-100 p-3 rounded-xl border border-stone-200 italic text-stone-600">
+              <strong>🗣 店主の囁き:</strong> ${bookData.whisper}
+            </div>
+          </div>
+        `;
+
+        cleanupProcessingState();
+        if (gachaResultContainer) gachaResultContainer.innerHTML = gachaResultHTML;
+      };
+
+      window.triggerStoreModalByName = (name) => {
+        const matchingCard = document.querySelector(`.store-card[data-name="${name}"]`);
+        const matchingGourmetCard = document.querySelector(`.gourmet-card[data-name="${name}"]`);
+        
+        if (matchingCard) {
+          matchingCard.click();
+        } else if (matchingGourmetCard) {
+          matchingGourmetCard.click();
+        } else {
+          const store = allJimbochoStores.find(st => st.name === name);
+          if (store) {
+            const dummyCard = document.createElement('div');
+            dummyCard.className = 'store-card hidden';
+            dummyCard.setAttribute('data-name', store.name);
+            dummyCard.setAttribute('data-address', `${store.address} (${store.landmark})`);
+            dummyCard.setAttribute('data-genre', store.genre);
+            dummyCard.setAttribute('data-shelf-map', store.shelf);
+            dummyCard.setAttribute('data-desc', store.desc);
+            dummyCard.setAttribute('data-personality', store.personality);
+            document.body.appendChild(dummyCard);
+            dummyCard.click();
+            dummyCard.remove();
+            return;
+          }
+
+          const gourmetKey = Object.keys(localGourmetDatabase).find(k => localGourmetDatabase[k].name === name || k === name);
+          if (gourmetKey) {
+            const g = localGourmetDatabase[gourmetKey];
+            const typeLabel = (g.type && (g.type.includes("カレー") || g.type.includes("洋食"))) ? '名物カレー・洋食' : '喫茶店・カフェ';
+            const dummyCard = document.createElement('div');
+            dummyCard.className = 'gourmet-card hidden';
+            dummyCard.setAttribute('data-name', g.name);
+            dummyCard.setAttribute('data-address', g.address || "東京都千代田区神田神保町周辺");
+            dummyCard.setAttribute('data-genre', typeLabel);
+            dummyCard.setAttribute('data-shelf-map', g.menu);
+            dummyCard.setAttribute('data-desc', g.desc);
+            dummyCard.setAttribute('data-personality', g.readAbility);
+            dummyCard.setAttribute('data-is-gourmet', 'true');
+            document.body.appendChild(dummyCard);
+            dummyCard.click();
+            dummyCard.remove();
+          }
+        }
+      };
+
+      // ===== 10. イベントリスナー登録 =====
+      const menuBtnElem = document.getElementById('menu-btn');
+      const menuOverlayElem = document.getElementById('menu-overlay');
+      const closeDrawerBtnElem = document.getElementById('close-drawer-btn');
+      if (menuBtnElem) menuBtnElem.addEventListener('click', openMenu);
+      if (menuOverlayElem) menuOverlayElem.addEventListener('click', closeMenu);
+      if (closeDrawerBtnElem) closeDrawerBtnElem.addEventListener('click', closeMenu);
+
+      const toggleGuideBtnElem = document.getElementById('toggle-guide-btn');
+      const guideContainerElem = document.getElementById('guide-container');
+      const toggleGuideIconElem = document.getElementById('toggle-guide-icon');
+      if (toggleGuideBtnElem) {
+        toggleGuideBtnElem.addEventListener('click', () => {
+          if (!guideContainerElem) return;
+          const isHidden = guideContainerElem.classList.contains('hidden');
+          if (isHidden) {
+            guideContainerElem.classList.remove('hidden');
+            if(toggleGuideIconElem) toggleGuideIconElem.classList.add('rotate-180');
+          } else {
+            guideContainerElem.classList.add('hidden');
+            if(toggleGuideIconElem) toggleGuideIconElem.classList.remove('rotate-180');
+          }
+        });
+      }
+
+      const tipsSearchInputElem = document.getElementById('tips-search-input');
+      if (tipsSearchInputElem) {
+        tipsSearchInputElem.addEventListener('input', (e) => {
+          renderTipsListMenu(e.target.value);
+        });
+      }
+
+      const searchBtnElem = document.getElementById('search-btn');
+      const searchInputElem = document.getElementById('search-input');
+      if (searchBtnElem) searchBtnElem.addEventListener('click', window.triggerSearchGlobal);
+      if (searchInputElem) {
+        searchInputElem.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !isProcessing) window.triggerSearchGlobal();
+        });
+      }
+
+      const gachaDiceBtnElem = document.getElementById('gacha-dice-btn');
+      const gachaSubmitBtnElem = document.getElementById('gacha-submit-btn');
+      const gachaInputElem = document.getElementById('gacha-input');
+      if (gachaDiceBtnElem) gachaDiceBtnElem.addEventListener('click', () => triggerGacha(true));
+      if (gachaSubmitBtnElem) gachaSubmitBtnElem.addEventListener('click', () => triggerGacha(false));
+      if (gachaInputElem) {
+        gachaInputElem.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') triggerGacha(false);
+        });
+      }
+
+      const gachaTipsNextBtnElem = document.getElementById('gacha-tips-next-btn');
+      const searchTipsNextBtnElem = document.getElementById('search-tips-next-btn');
+      if (gachaTipsNextBtnElem) gachaTipsNextBtnElem.addEventListener('click', () => handleManualTipsNext(true));
+      if (searchTipsNextBtnElem) searchTipsNextBtnElem.addEventListener('click', () => handleManualTipsNext(false));
+
+      document.addEventListener('click', (e) => {
+        const storeCard = e.target.closest('.store-card');
+        const gourmetCard = e.target.closest('.gourmet-card');
+        const card = storeCard || gourmetCard;
+        if (!card) return;
+
+        const isGourmet = card.getAttribute('data-is-gourmet') === 'true';
+        const name = card.getAttribute('data-name') || "店舗情報";
+        const address = card.getAttribute('data-address') || "東京都千代田区神田神保町";
+        const desc = card.getAttribute('data-desc') || "詳細な特徴データを読み込み中です。";
+        const genre = card.getAttribute('data-genre') || (isGourmet ? "飲食店" : "古書店");
+        const personality = card.getAttribute('data-personality') || "店主の人柄情報はありません。";
+        const shelfMap = card.getAttribute('data-shelf-map') || "入り口正面の特集棚";
+
+        const labelShelf = document.getElementById('modal-label-shelf');
+        const noteShelf = document.getElementById('modal-note-shelf');
+        const labelDesc = document.getElementById('modal-label-desc');
+        const labelPersonality = document.getElementById('modal-label-personality');
+        const iconPersonality = document.getElementById('modal-icon-personality');
+
+        if (isGourmet) {
+            if (labelShelf) labelShelf.innerHTML = `<i class="fa-solid fa-utensils text-amber-800"></i> イチオシ名物メニュー`;
+            if (noteShelf) noteShelf.innerText = `※読書のお供におすすめの一品です。`;
+            if (labelDesc) labelDesc.innerText = `店舗の魅力・空間の特徴`;
+            if (labelPersonality) labelPersonality.innerText = `読書捗り度 & 雰囲気`;
+            if (iconPersonality) iconPersonality.className = "fa-solid fa-book-open-reader text-emerald-600";
+        } else {
+            if (labelShelf) labelShelf.innerHTML = `<i class="fa-solid fa-map text-amber-800"></i> 🎯 狙い目の本棚（店内マップ案内）`;
+            if (noteShelf) noteShelf.innerText = `※お目当てのジャンルを見落とさないための簡易ガイドです。`;
+            if (labelDesc) labelDesc.innerText = `店舗の魅力・本棚の特徴`;
+            if (labelPersonality) labelPersonality.innerText = `店主の人なり & 入りにくさ解消`;
+            if (iconPersonality) iconPersonality.className = "fa-solid fa-user-tie text-stone-600";
+        }
+
+        const modalStoreName = document.getElementById('modal-store-name');
+        const modalStoreGenre = document.getElementById('modal-store-genre');
+        const modalStoreAddress = document.getElementById('modal-store-address');
+        const modalStoreShelfMap = document.getElementById('modal-store-shelf-map');
+        const modalStoreDesc = document.getElementById('modal-store-desc');
+        const modalStorePersonality = document.getElementById('modal-store-personality');
+
+        if (modalStoreName) modalStoreName.innerHTML = applyRuby(name);
+        if (modalStoreGenre) modalStoreGenre.innerHTML = applyRuby(genre);
+        if (modalStoreAddress) modalStoreAddress.innerHTML = applyRuby(address);
+        if (modalStoreShelfMap) modalStoreShelfMap.innerHTML = applyRuby(shelfMap);
+        if (modalStoreDesc) modalStoreDesc.innerHTML = applyRuby(desc);
+        if (modalStorePersonality) modalStorePersonality.innerHTML = applyRuby(personality);
+
+        const hpContainer = document.getElementById('modal-hp-container');
+        if (hpContainer) {
+          const searchUrl = "https://www.google.com/search?q=" + encodeURIComponent('神保町 ' + name);
+          hpContainer.innerHTML = `
+            <a href="${searchUrl}" target="_blank" class="text-[10px] bg-stone-100 border border-stone-300 text-stone-700 hover:bg-stone-200 px-3 py-1 rounded-md font-bold flex items-center gap-1 transition-colors">
+              <i class="fa-solid fa-magnifying-glass"></i>Googleで店舗情報を検索
+            </a>
+          `;
+        }
+
+        updateModalFavButtonState(name);
+        const wantBtn = document.getElementById('modal-fav-want-btn');
+        const doneBtn = document.getElementById('modal-fav-done-btn');
+        if (wantBtn) wantBtn.onclick = () => toggleFavoriteType(name, 'want');
+        if (doneBtn) doneBtn.onclick = () => toggleFavoriteType(name, 'done');
+
+        const modalMapLink = document.getElementById('modal-map-link');
+        const modalCopyAddress = document.getElementById('modal-copy-address');
+
+        if (modalMapLink) {
+          modalMapLink.onclick = () => {
+            window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("神保町 " + name), '_blank');
+          };
+        }
+
+        if (modalCopyAddress) {
+          modalCopyAddress.onclick = () => {
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = `${name} 所在地: ${address}`;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+            
+            const originalText = modalCopyAddress.innerHTML;
+            modalCopyAddress.innerHTML = `<i class="fa-solid fa-check"></i> コピーしました！`;
+            setTimeout(() => { modalCopyAddress.innerHTML = originalText; }, 2000);
+          };
+        }
+
+        const storeModal = document.getElementById('store-detail-modal');
+        if (storeModal) storeModal.classList.remove('hidden');
+      });
+
+      const closeStoreModalBtnElem = document.getElementById('close-store-modal-btn');
+      const ratioBtnElem = document.getElementById('ratio-btn');
+      const closeRatioBtnElem = document.getElementById('close-ratio-btn');
+      const storeModalElem = document.getElementById('store-detail-modal');
+      const ratioModalElem = document.getElementById('ratio-modal');
+
+      if (closeStoreModalBtnElem) {
+        closeStoreModalBtnElem.addEventListener('click', () => {
+          if (storeModalElem) storeModalElem.classList.add('hidden');
+        });
+      }
+
+      if (ratioBtnElem) {
+        ratioBtnElem.addEventListener('click', () => {
+          if (ratioModalElem) ratioModalElem.classList.remove('hidden');
+        });
+      }
+      
+      if (closeRatioBtnElem) {
+        closeRatioBtnElem.addEventListener('click', () => {
+          if (ratioModalElem) ratioModalElem.classList.add('hidden');
+        });
+      }
+
+      // ===== 11. 初期描画 =====
+      renderStoresListMenu('all');
+      renderTipsListMenu();
+      renderGourmetListMenu();
+      renderGlossaryListMenu();
+      updateFavoritesUI();
+      renderQuickTags();
+    });
+  </script>
+</body>
+</html>
